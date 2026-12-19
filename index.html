@@ -28,6 +28,7 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
 <section id="authView" class="card narrow">
  <div class="eyebrow">Secure member access</div><h1 id="authTitle">Member Login</h1>
  <p id="authIntro">Sign in to enter the private Member Area. Only administrator-approved members can enter.</p>
+ <p class="muted">Administrator account: Muditha · mudithaeng@gmail.com. Sign in using the email address and password registered with Supabase.</p>
  <div id="message" class="notice hidden" role="status"></div>
  <form id="loginForm">
   <div class="field"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="username" required placeholder="you@example.com"></div>
@@ -63,7 +64,7 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
 </section>
 </main><div class="footer">© Muditha · Member Portal</div>
 
-<!-- Replace the two placeholders below with your Supabase Project URL and anon/public key. -->
+<!-- Supabase project URL and browser-safe Publishable key. Never put a Supabase Secret key or account password in this file. -->
 <script>
 const SUPABASE_URL = "https://bwdhisjxihvjqcslpkil.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_PqikYPBTR5qdBaUw5nimmg_CKlHSN8A";
