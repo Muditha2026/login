@@ -19,6 +19,12 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
 .pill{display:inline-block;padding:5px 10px;border-radius:99px;background:#fff3d8;color:#875b00;font-size:12px;font-weight:800}.approved{background:#e5f7eb;color:#176b39}.rejected{background:#ffeded;color:#a52838}
 .tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);font-size:14px}th{background:#f8fafc;color:#53647c}
 .hidden{display:none!important}.footer{text-align:center;color:#8a96a8;font-size:12px;padding:25px}
+.member-hero{position:relative;overflow:hidden;border-radius:16px;margin:20px 0 24px;min-height:245px;background:#102b50}
+.member-hero img{display:block;width:100%;height:300px;object-fit:cover;opacity:.88}
+.member-hero-caption{position:absolute;left:0;right:0;bottom:0;padding:22px;color:white;background:linear-gradient(transparent,rgba(5,20,40,.88))}
+.member-hero-caption h2{margin:0 0 6px;font-size:25px}.member-hero-caption p{color:#fff;margin:0}
+.panel{margin-top:22px;padding:20px;border:1px solid var(--line);border-radius:14px;background:#fbfdff}
+.panel h2{margin-top:0}.admin-section{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
 @media(max-width:600px){.card{padding:21px}h1{font-size:25px}}
 </style>
 </head>
@@ -43,22 +49,37 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
   <button class="full" id="registerButton">Submit Registration</button>
  </form>
  <div class="links"><a href="#" id="switchAuth">Create an account</a><a href="#" id="forgotPassword">Forgot password?</a></div>
- <p class="muted">New accounts remain pending until the administrator approves them.</p>
+ <p class="muted">New accounts remain pending until the administrator approves them. Email verification may also be required by Supabase.</p>
 </section>
 
 <section id="memberView" class="card hidden">
  <div class="eyebrow">Private members section</div><div class="row"><div><h1 id="memberWelcome">Welcome</h1><p>Your account is approved. Welcome to the Member Area.</p></div><span class="pill approved">Approved member</span></div>
+ <div class="member-hero">
+  <img src="https://www.portcitycolombo.gov.lk/_next/image?q=75&url=%2F_next%2Fstatic%2Fmedia%2Fnewcover.a99dce4c.png&w=3840" alt="Port City Colombo waterfront skyline">
+  <div class="member-hero-caption"><h2>Colombo Port City</h2><p>Welcome to your private member space.</p></div>
+ </div>
  <div class="grid">
   <div class="tile"><h3>My Profile</h3><p>Your registered details.</p><div id="memberProfile" class="muted"></div></div>
   <div class="tile"><h3>Documents</h3><p>Member documents and shared resources.</p><span class="muted">Add links to protected documents here.</span></div>
   <div class="tile"><h3>Forms & Surveys</h3><p>Member-only forms and surveys.</p><span class="muted">Add your Google Form links here.</span></div>
   <div class="tile"><h3>Announcements</h3><p>Updates and notices for members.</p><span class="muted">Member announcements will appear here.</span></div>
  </div>
+ <div class="panel">
+  <h2>Change Password</h2>
+  <p>Enter your current password, then enter and confirm your new password.</p>
+  <div id="passwordMessage" class="notice hidden" role="status"></div>
+  <form id="passwordForm">
+   <div class="field"><label for="currentPassword">Current password</label><input id="currentPassword" type="password" autocomplete="current-password" required></div>
+   <div class="field"><label for="newPassword">New password (minimum 8 characters)</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+   <div class="field"><label for="confirmNewPassword">Re-enter new password</label><input id="confirmNewPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+   <button type="submit" id="changePasswordButton">Change Password</button>
+  </form>
+ </div>
 </section>
 
 <section id="adminView" class="card hidden">
  <div class="eyebrow">Administrator control panel</div><h1 id="adminWelcome">Admin Dashboard</h1><p>Approve or reject member registrations. Only an account assigned the administrator role can use this section.</p>
- <div id="adminMessage" class="notice hidden"></div>
+ <div id="adminMessage" class="notice hidden"></div><div class="notice">Administrator approval area: review new registrations below, then select Approve or Reject. Only approved accounts can enter the Member Area.</div>
  <div class="row"><strong>Member registrations</strong><button id="refreshMembers" class="secondary small">Refresh list</button></div>
  <div class="tablewrap"><table><thead><tr><th>Member name / email</th><th>Telephone</th><th>Status</th><th>Action</th></tr></thead><tbody id="memberRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
 </section>
@@ -87,9 +108,25 @@ async function loadMembers(){const body=$("memberRows");body.innerHTML="<tr><td 
 async function updateStatus(id,status){try{const {error}=await db.from("profiles").update({status}).eq("id",id);if(error)throw error;message("adminMessage","Member status updated to "+status+".","success");await loadMembers();}catch(e){message("adminMessage",e.message||"Update failed.","error");}}
 $("navLogin").onclick=e=>{e.preventDefault();showAuth("login");};$("navRegister").onclick=e=>{e.preventDefault();showAuth("register");};$("navLogout").onclick=e=>{e.preventDefault();signOut();};$("switchAuth").onclick=e=>{e.preventDefault();showAuth(activeMode==="login"?"register":"login");};
 $("loginForm").onsubmit=async e=>{e.preventDefault();if(!configured()){message("message","Set your Supabase Project URL and anon/public key in this HTML file first.","error");return;}const b=$("loginButton");b.disabled=true;b.textContent="Signing in…";try{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await routeUser(data.user);}catch(err){message("message",err.message||"Login failed.","error");}finally{b.disabled=false;b.textContent="Login";}};
-$("registerForm").onsubmit=async e=>{e.preventDefault();if(!configured()){message("message","Set your Supabase Project URL and anon/public key in this HTML file first.","error");return;}const b=$("registerButton");b.disabled=true;b.textContent="Submitting…";try{const {data,error}=await db.auth.signUp({email:$("regEmail").value.trim(),password:$("regPassword").value,options:{data:{full_name:$("regName").value.trim(),phone:$("regPhone").value.trim()}}});if(error)throw error;message("message",data.session?"Registration submitted. Wait for administrator approval.":"Registration submitted. Check your email to verify it, then wait for administrator approval.","success");$("registerForm").reset();}catch(err){message("message",err.message||"Registration failed.","error");}finally{b.disabled=false;b.textContent="Submit Registration";}};
+$("registerForm").onsubmit=async e=>{e.preventDefault();if(!configured()){message("message","Set your Supabase Project URL and anon/public key in this HTML file first.","error");return;}const b=$("registerButton");b.disabled=true;b.textContent="Submitting…";try{const {data,error}=await db.auth.signUp({email:$("regEmail").value.trim(),password:$("regPassword").value,options:{data:{full_name:$("regName").value.trim(),phone:$("regPhone").value.trim()}}});if(error)throw error;message("message","Thank you for registering. Your registration will be approved by the Administrator as soon as possible. Please wait for approval. Thank you! If email verification is requested, please verify your email first.","success");$("registerForm").reset();}catch(err){message("message",err.message||"Registration failed.","error");}finally{b.disabled=false;b.textContent="Submit Registration";}};
 $("forgotPassword").onclick=async e=>{e.preventDefault();if(!configured()){message("message","Configure Supabase first.","error");return;}const email=$("loginEmail").value.trim();if(!email){message("message","Enter your email address first.","error");return;}const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.href.split("#")[0]});if(error)message("message",error.message,"error");else message("message","If the account exists, password reset instructions have been sent.","success");};
 $("refreshMembers").onclick=loadMembers;
+$("passwordForm").onsubmit=async e=>{
+ e.preventDefault();
+ const current=$("currentPassword").value;
+ const next=$("newPassword").value;
+ const confirm=$("confirmNewPassword").value;
+ if(next.length<8){message("passwordMessage","New password must contain at least 8 characters.","error");return;}
+ if(next!==confirm){message("passwordMessage","The new password and re-entered password do not match.","error");return;}
+ const b=$("changePasswordButton");b.disabled=true;b.textContent="Updating…";
+ try{
+  const {data:{user},error:sessionError}=await db.auth.getUser();if(sessionError||!user)throw sessionError||new Error("Please sign in again.");
+  const {error:checkError}=await db.auth.signInWithPassword({email:user.email,password:current});if(checkError)throw new Error("Current password is incorrect.");
+  const {error:updateError}=await db.auth.updateUser({password:next});if(updateError)throw updateError;
+  $("passwordForm").reset();message("passwordMessage","Your password has been changed successfully.","success");
+ }catch(err){message("passwordMessage",err.message||"Password change failed.","error");}
+ finally{b.disabled=false;b.textContent="Change Password";}
+};
 (async()=>{showAuth("login");if(!configured()){message("message","Setup required: add your Supabase URL and anon/public key in this HTML file, then configure the database using the included SQL setup instructions.","error");return;}db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data:{session}}=await db.auth.getSession();if(session){try{await routeUser(session.user);}catch(e){await db.auth.signOut();message("message",e.message||"Could not verify account permissions.","error");}}})();
 </script>
 </body></html>
