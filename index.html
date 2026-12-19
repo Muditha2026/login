@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muditha | Member Portal</title>
+<style>
+:root{--navy:#102b50;--teal:#087e8b;--ink:#17233b;--muted:#64748b;--line:#e5edf4}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3f6fb;color:var(--ink);min-height:100vh}
+header{background:linear-gradient(120deg,#102b50,#176b87);color:white;padding:20px max(5vw,20px);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px}nav{display:flex;gap:16px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font-weight:700}
+main{width:min(980px,92%);margin:38px auto}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:0 12px 35px #142b4a12}
+.narrow{max-width:510px;margin:45px auto}.eyebrow{color:var(--teal);font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+h1{font-size:30px;margin:9px 0}p{color:var(--muted);line-height:1.6}.field{margin:16px 0}label{display:block;font-size:14px;font-weight:700;margin-bottom:7px}
+input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}input:focus{outline:2px solid #b8e2e5;border-color:var(--teal)}
+button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);color:white;font-weight:800;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.secondary{background:#e8f1f5;color:#14566b}.danger{background:#b8324a}.small{font-size:12px;padding:8px 11px}.full{width:100%}
+.actions,.links,.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.links{margin-top:17px}.links a{color:var(--teal);font-weight:700;text-decoration:none}
+.notice{padding:12px 14px;border-radius:10px;background:#edf6fa;color:#14566b;margin:14px 0}.error{background:#fff0f0;color:#a52838}.success{background:#eaf8ef;color:#176b39}
+.muted{font-size:13px;color:#748198}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px;margin-top:22px}.tile{padding:20px;border:1px solid var(--line);border-radius:14px;background:#fbfdff}.tile h3{margin:0 0 8px}
+.pill{display:inline-block;padding:5px 10px;border-radius:99px;background:#fff3d8;color:#875b00;font-size:12px;font-weight:800}.approved{background:#e5f7eb;color:#176b39}.rejected{background:#ffeded;color:#a52838}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);font-size:14px}th{background:#f8fafc;color:#53647c}
+.hidden{display:none!important}.footer{text-align:center;color:#8a96a8;font-size:12px;padding:25px}
+@media(max-width:600px){.card{padding:21px}h1{font-size:25px}}
+</style>
+</head>
+<body>
+<header><div class="brand">MUDITHA · MEMBER PORTAL</div><nav><a href="https://github.muditha.io">Main Website</a><a href="#" id="navLogin">Login</a><a href="#" id="navRegister">Register</a><a href="#" id="navLogout" class="hidden">Logout</a></nav></header>
+<main>
+<section id="authView" class="card narrow">
+ <div class="eyebrow">Secure member access</div><h1 id="authTitle">Member Login</h1>
+ <p id="authIntro">Sign in to enter the private Member Area. Only administrator-approved members can enter.</p>
+ <div id="message" class="notice hidden" role="status"></div>
+ <form id="loginForm">
+  <div class="field"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="username" required placeholder="you@example.com"></div>
+  <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Your password"></div>
+  <button class="full" id="loginButton">Login</button>
+ </form>
+ <form id="registerForm" class="hidden">
+  <div class="field"><label for="regName">Full name</label><input id="regName" maxlength="100" required placeholder="Your full name"></div>
+  <div class="field"><label for="regPhone">Telephone number</label><input id="regPhone" type="tel" maxlength="30" placeholder="+94…"></div>
+  <div class="field"><label for="regEmail">Email address</label><input id="regEmail" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+  <div class="field"><label for="regPassword">Password (minimum 8 characters)</label><input id="regPassword" type="password" minlength="8" required autocomplete="new-password"></div>
+  <button class="full" id="registerButton">Submit Registration</button>
+ </form>
+ <div class="links"><a href="#" id="switchAuth">Create an account</a><a href="#" id="forgotPassword">Forgot password?</a></div>
+ <p class="muted">New accounts remain pending until the administrator approves them.</p>
+</section>
+
+<section id="memberView" class="card hidden">
+ <div class="eyebrow">Private members section</div><div class="row"><div><h1 id="memberWelcome">Welcome</h1><p>Your account is approved. Welcome to the Member Area.</p></div><span class="pill approved">Approved member</span></div>
+ <div class="grid">
+  <div class="tile"><h3>My Profile</h3><p>Your registered details.</p><div id="memberProfile" class="muted"></div></div>
+  <div class="tile"><h3>Documents</h3><p>Member documents and shared resources.</p><span class="muted">Add links to protected documents here.</span></div>
+  <div class="tile"><h3>Forms & Surveys</h3><p>Member-only forms and surveys.</p><span class="muted">Add your Google Form links here.</span></div>
+  <div class="tile"><h3>Announcements</h3><p>Updates and notices for members.</p><span class="muted">Member announcements will appear here.</span></div>
+ </div>
+</section>
+
+<section id="adminView" class="card hidden">
+ <div class="eyebrow">Administrator control panel</div><h1 id="adminWelcome">Admin Dashboard</h1><p>Approve or reject member registrations. Only an account assigned the administrator role can use this section.</p>
+ <div id="adminMessage" class="notice hidden"></div>
+ <div class="row"><strong>Member registrations</strong><button id="refreshMembers" class="secondary small">Refresh list</button></div>
+ <div class="tablewrap"><table><thead><tr><th>Member name / email</th><th>Telephone</th><th>Status</th><th>Action</th></tr></thead><tbody id="memberRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
+</section>
+</main><div class="footer">© Muditha · Member Portal</div>
+
+<!-- Replace the two placeholders below with your Supabase Project URL and anon/public key. -->
+<script>
+const SUPABASE_URL = "https://bwdhisjxihvjqcslpkil.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_PqikYPBTR5qdBaUw5nimmg_CKlHSN8A";
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+let db=null, activeMode="login";
+const $=id=>document.getElementById(id);
+function message(id,text,type="info"){const el=$(id);el.textContent=text;el.className="notice"+(type==="error"?" error":type==="success"?" success":"");}
+function configured(){return SUPABASE_URL.startsWith("https://")&&!SUPABASE_URL.includes("YOUR_")&&!SUPABASE_ANON_KEY.includes("YOUR_");}
+function showAuth(mode){activeMode=mode;$("authView").classList.remove("hidden");$("memberView").classList.add("hidden");$("adminView").classList.add("hidden");$("message").classList.add("hidden");$("loginForm").classList.toggle("hidden",mode!=="login");$("registerForm").classList.toggle("hidden",mode!=="register");$("authTitle").textContent=mode==="login"?"Member Login":"Member Registration";$("authIntro").textContent=mode==="login"?"Sign in to enter the private Member Area. Only administrator-approved members can enter.":"Register with your details. The administrator must approve your account before access."; $("switchAuth").textContent=mode==="login"?"Create an account":"Already registered? Login";$("forgotPassword").classList.toggle("hidden",mode!=="login");}
+function showDashboard(which){$("authView").classList.add("hidden");$("memberView").classList.toggle("hidden",which!=="member");$("adminView").classList.toggle("hidden",which!=="admin");$("navLogin").classList.add("hidden");$("navRegister").classList.add("hidden");$("navLogout").classList.remove("hidden");}
+async function signOut(){if(db)await db.auth.signOut();$("navLogout").classList.add("hidden");$("navLogin").classList.remove("hidden");$("navRegister").classList.remove("hidden");showAuth("login");}
+async function getProfile(user){const {data,error}=await db.from("profiles").select("id,email,full_name,phone,status,role").eq("id",user.id).single();if(error)throw error;return data;}
+async function routeUser(user){const p=await getProfile(user);if(p.status!=="approved"){await db.auth.signOut();showAuth("login");message("message",p.status==="rejected"?"Your registration was not approved. Please contact the administrator.":"Your registration is awaiting administrator approval.","error");return;}
+showDashboard(p.role==="admin"?"admin":"member");
+if(p.role==="admin"){$("adminWelcome").textContent="Welcome, "+(p.full_name||"Administrator");await loadMembers();}
+else{$("memberWelcome").textContent="Welcome, "+(p.full_name||"Member");$("memberProfile").textContent=(p.email||"")+(p.phone?" · "+p.phone:"");}}
+async function loadMembers(){const body=$("memberRows");body.innerHTML="<tr><td colspan='4'>Loading…</td></tr>";try{const {data,error}=await db.from("profiles").select("id,full_name,email,phone,status,created_at").order("created_at",{ascending:false});if(error)throw error;body.innerHTML="";if(!data.length){body.innerHTML="<tr><td colspan='4'>No registrations found.</td></tr>";return;}data.forEach(m=>{const tr=document.createElement("tr");const name=document.createElement("td");name.textContent=(m.full_name||"Member")+" · "+(m.email||"");const phone=document.createElement("td");phone.textContent=m.phone||"—";const stat=document.createElement("td");const pill=document.createElement("span");pill.className="pill "+(m.status==="approved"?"approved":m.status==="rejected"?"rejected":"");pill.textContent=m.status;stat.append(pill);const act=document.createElement("td");act.className="actions";if(m.status!=="approved"){const b=document.createElement("button");b.className="small";b.textContent="Approve";b.onclick=()=>updateStatus(m.id,"approved");act.append(b);}if(m.status!=="rejected"){const b=document.createElement("button");b.className="danger small";b.textContent="Reject";b.onclick=()=>updateStatus(m.id,"rejected");act.append(b);}tr.append(name,phone,stat,act);body.append(tr);});}catch(e){message("adminMessage",e.message||"Could not load members.","error");body.innerHTML="<tr><td colspan='4'>Unable to load members.</td></tr>";}}
+async function updateStatus(id,status){try{const {error}=await db.from("profiles").update({status}).eq("id",id);if(error)throw error;message("adminMessage","Member status updated to "+status+".","success");await loadMembers();}catch(e){message("adminMessage",e.message||"Update failed.","error");}}
+$("navLogin").onclick=e=>{e.preventDefault();showAuth("login");};$("navRegister").onclick=e=>{e.preventDefault();showAuth("register");};$("navLogout").onclick=e=>{e.preventDefault();signOut();};$("switchAuth").onclick=e=>{e.preventDefault();showAuth(activeMode==="login"?"register":"login");};
+$("loginForm").onsubmit=async e=>{e.preventDefault();if(!configured()){message("message","Set your Supabase Project URL and anon/public key in this HTML file first.","error");return;}const b=$("loginButton");b.disabled=true;b.textContent="Signing in…";try{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await routeUser(data.user);}catch(err){message("message",err.message||"Login failed.","error");}finally{b.disabled=false;b.textContent="Login";}};
+$("registerForm").onsubmit=async e=>{e.preventDefault();if(!configured()){message("message","Set your Supabase Project URL and anon/public key in this HTML file first.","error");return;}const b=$("registerButton");b.disabled=true;b.textContent="Submitting…";try{const {data,error}=await db.auth.signUp({email:$("regEmail").value.trim(),password:$("regPassword").value,options:{data:{full_name:$("regName").value.trim(),phone:$("regPhone").value.trim()}}});if(error)throw error;message("message",data.session?"Registration submitted. Wait for administrator approval.":"Registration submitted. Check your email to verify it, then wait for administrator approval.","success");$("registerForm").reset();}catch(err){message("message",err.message||"Registration failed.","error");}finally{b.disabled=false;b.textContent="Submit Registration";}};
+$("forgotPassword").onclick=async e=>{e.preventDefault();if(!configured()){message("message","Configure Supabase first.","error");return;}const email=$("loginEmail").value.trim();if(!email){message("message","Enter your email address first.","error");return;}const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.href.split("#")[0]});if(error)message("message",error.message,"error");else message("message","If the account exists, password reset instructions have been sent.","success");};
+$("refreshMembers").onclick=loadMembers;
+(async()=>{showAuth("login");if(!configured()){message("message","Setup required: add your Supabase URL and anon/public key in this HTML file, then configure the database using the included SQL setup instructions.","error");return;}db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data:{session}}=await db.auth.getSession();if(session){try{await routeUser(session.user);}catch(e){await db.auth.signOut();message("message",e.message||"Could not verify account permissions.","error");}}})();
+</script>
+</body></html>
