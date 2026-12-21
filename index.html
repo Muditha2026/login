@@ -27,10 +27,27 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
 .panel{margin-top:22px;padding:20px;border:1px solid var(--line);border-radius:14px;background:#fbfdff}
 .panel h2{margin-top:0}.admin-section{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
 @media(max-width:600px){.card{padding:21px}h1{font-size:25px}}
+
+.menu-wrap{position:relative}.menu-toggle,.nested-toggle{background:transparent;color:white;padding:8px 10px}
+.submenu,.nested-submenu{position:absolute;z-index:20;right:0;top:100%;min-width:230px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px #102b5025;padding:8px;display:grid;gap:4px}
+.submenu a,.nested-submenu a{color:var(--ink);padding:9px 10px;border-radius:8px;text-decoration:none;font-size:14px}
+.submenu a:hover,.nested-submenu a:hover{background:#edf7fa}.nested-wrap{position:relative}.nested-submenu{right:100%;top:0}
+.feature-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.feature-form .field{margin:4px 0}
+.member-photo{width:104px;height:104px;object-fit:cover;border-radius:50%;border:3px solid white;box-shadow:0 3px 14px #102b5020}
+.photo-cell{width:58px;height:58px;object-fit:cover;border-radius:50%}.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.admin-tabs button{background:#e8f1f5;color:#14566b}.admin-tabs button.active{background:var(--teal);color:#fff}
+.document-item{padding:13px;border:1px solid var(--line);border-radius:10px;margin:10px 0;background:#fff}
+.balance-amount{font-size:27px;font-weight:800;color:#b8324a}.inline-actions{display:flex;gap:7px;flex-wrap:wrap}
 </style>
 </head>
 <body>
-<header><div class="brand">MUDITHA · MEMBER PORTAL</div><nav><a href="https://github.muditha.io" id="mainSiteLink">Main Website</a><a href="#" id="navLogin">Login</a><a href="#" id="navRegister">Register</a><div id="memberLoungeMenu" class="menu-wrap hidden"><button type="button" id="memberLoungeToggle" class="menu-toggle">Member Lounge ▾</button><div id="memberLoungeDropdown" class="submenu hidden"><div class="nested-wrap"><button type="button" id="memberAreaSubmenuToggle" class="nested-toggle">Member Area ▸</button><div id="memberAreaSubmenu" class="nested-submenu hidden"><a href="#" id="navMemberArea">Open Member Area</a><a href="#" id="navPasswordChange">Password Change</a><a href="#" id="navLogout">Logout</a></div></div><a href="#" id="navAdminApproval" class="hidden">Admin – Member Approval</a></div></div></nav></header>
+<header><div class="brand">MUDITHA · MEMBER PORTAL</div><nav><a href="https://github.muditha.io" id="mainSiteLink">Main Website</a><a href="#" id="navLogin">Login</a><a href="#" id="navRegister">Register</a><div id="memberLoungeMenu" class="menu-wrap hidden"><button type="button" id="memberLoungeToggle" class="menu-toggle">Member Lounge ▾</button><div id="memberLoungeDropdown" class="submenu hidden"><div class="nested-wrap"><button type="button" id="memberAreaSubmenuToggle" class="nested-toggle">Member Area ▸</button><div id="memberAreaSubmenu" class="nested-submenu hidden"><a href="#" id="navMemberArea">Open Member Area</a><a href="#" id="navPasswordChange">Password Change</a><a href="#" id="navLogout">Logout</a></div></div><div id="adminMenuGroup" class="hidden">
+<a href="#" id="navAdminDashboard">Admin Dashboard</a>
+<a href="#" id="navAdminApproval">Member Approval</a>
+<a href="#" id="navAdminDirectory">Member Directory & Numbers</a>
+<a href="#" id="navAdminDocuments">Manage Member Documents</a>
+<a href="#" id="navAdminBalances">Membership Balance Management</a>
+</div></div></div></nav></header>
 <main>
 <section id="authView" class="card narrow">
  <div class="eyebrow">Secure member access</div><h1 id="authTitle">Member Login</h1>
@@ -69,7 +86,7 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
 
 <section id="memberView" class="card hidden">
  <div class="eyebrow">PRIVATE MEMBER AREA · AUTHENTICATED ACCESS</div><div class="row"><div><h1 id="memberWelcome">Welcome</h1><p>Your account is approved. Welcome to the Member Area.</p></div><span class="pill approved">Approved member</span></div>
- <div class="profile-strip"><div class="avatar" id="memberAvatar">M</div><div class="profile-meta"><div class="meta-box"><strong>Member name</strong><span id="displayMemberName">—</span></div><div class="meta-box"><strong>Email address</strong><span id="displayMemberEmail">—</span></div><div class="meta-box"><strong>Login time</strong><span id="displayLoginTime">—</span></div></div></div>
+ <div class="profile-strip"><div><img id="memberPhoto" class="member-photo hidden" alt="Your profile photograph"><div class="avatar" id="memberAvatar">M</div><label for="memberPhotoInput">Upload / change photo</label><input id="memberPhotoInput" type="file" accept="image/*"></div><div class="profile-meta"><div class="meta-box"><strong>Member name</strong><span id="displayMemberName">—</span></div><div class="meta-box"><strong>Email address</strong><span id="displayMemberEmail">—</span></div><div class="meta-box"><strong>Membership number</strong><span id="displayMembershipNo">Not yet allocated</span></div><div class="meta-box"><strong>Login time</strong><span id="displayLoginTime">—</span></div></div></div>
  <div class="top-actions"><button type="button" id="backToAdmin" class="secondary hidden">← Back to Admin Dashboard</button><a class="main-link" href="https://github.muditha.io" style="padding:12px 17px;border-radius:10px;font-weight:800">← Exit to Main Website</a><button type="button" id="memberLogout" class="danger">Logout</button></div>
  <div id="sessionNotice" class="notice" role="status">For security, you will be logged out after 15 minutes of inactivity.</div>
  <div class="member-hero">
@@ -78,9 +95,9 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
  </div>
  <div class="grid">
   <div class="tile"><h3>My Profile</h3><p>Your registered details.</p><div id="memberProfile" class="muted"></div></div>
-  <div class="tile"><h3>Documents</h3><p>Member documents and shared resources.</p><span class="muted">Add links to protected documents here.</span></div>
+  <div class="tile"><h3>My Documents</h3><p>Documents assigned privately to your membership.</p><div id="myDocuments">Loading…</div></div>
   <div class="tile"><h3>Forms & Surveys</h3><p>Member-only forms and surveys.</p><span class="muted">Add your Google Form links here.</span></div>
-  <div class="tile"><h3>Announcements</h3><p>Updates and notices for members.</p><span class="muted">Member announcements will appear here.</span></div>
+  <div class="tile"><h3>Announcements</h3><p>Updates and notices for members.</p><span class="muted">Member announcements will appear here.</span></div><div class="tile"><h3>Membership Account</h3><p>Outstanding membership payment.</p><div id="memberBalance">Loading…</div></div>
  </div>
  <div class="panel">
   <h2>Change Password</h2>
@@ -98,9 +115,40 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
 <section id="adminView" class="card hidden">
  <div class="eyebrow">Administrator control panel</div><h1 id="adminWelcome">Admin Dashboard</h1><p>Approve or reject member registrations. Only an account assigned the administrator role can use this section.</p>
  <div class="admin-member-entry"><div><h2>PRIVATE MEMBER AREA</h2><p>The private Member Area is available to you as administrator. Click the button to open it without logging out.</p></div><button type="button" id="viewMemberArea">ENTER MEMBER AREA →</button></div><div class="top-actions"><a class="main-link" href="https://github.muditha.io" style="padding:12px 17px;border-radius:10px;font-weight:800">← Exit to Main Website</a><button type="button" id="adminLogout" class="danger">Logout</button></div>
- <div id="adminMessage" class="notice hidden"></div><div class="notice">Administrator approval area: review new registrations below, then select Approve or Reject. Only approved accounts can enter the Member Area.</div>
- <div class="row"><strong>Member registrations</strong><button id="refreshMembers" class="secondary small">Refresh list</button></div>
- <div class="tablewrap"><table><thead><tr><th>Member name / email</th><th>Telephone</th><th>Status</th><th>Action</th></tr></thead><tbody id="memberRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
+ <div id="adminMessage" class="notice hidden"></div>
+ <div class="admin-tabs">
+  <button type="button" class="active" data-admin-tab="approvalPanel">Member Approval</button>
+  <button type="button" data-admin-tab="directoryPanel">Member Directory & Numbers</button>
+  <button type="button" data-admin-tab="documentsPanel">Manage Member Documents</button>
+  <button type="button" data-admin-tab="balancesPanel">Membership Balances</button>
+ </div>
+ <section id="approvalPanel" class="admin-section">
+  <div class="row"><strong>Member registrations</strong><button id="refreshMembers" class="secondary small">Refresh list</button></div>
+  <div class="tablewrap"><table><thead><tr><th>Member name / email</th><th>Telephone</th><th>Status</th><th>Action</th></tr></thead><tbody id="memberRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
+ </section>
+ <section id="directoryPanel" class="admin-section hidden">
+  <p class="notice">Remove deletes the portal profile only. Permanent deletion of the Supabase Auth account requires a protected server-side Edge Function.</p>
+  <h2>Member Directory & Membership Number Allocation</h2><p>Admin allocates a unique number, for example ACESL-001.</p>
+  <div class="tablewrap"><table><thead><tr><th>Photo</th><th>Member</th><th>Status</th><th>Membership number</th><th>Action</th></tr></thead><tbody id="directoryRows"></tbody></table></div>
+ </section>
+ <section id="documentsPanel" class="admin-section hidden">
+  <h2>Manage Member Documents</h2><p>Assign a Google Drive link to one member. Only that member and administrators can see it.</p>
+  <form id="documentForm" class="feature-form"><input type="hidden" id="documentId">
+   <div class="field"><label for="documentMember">Member</label><select id="documentMember" required></select></div>
+   <div class="field"><label for="documentName">Document name</label><input id="documentName" required maxlength="150"></div>
+   <div class="field"><label for="documentUrl">Google Drive URL</label><input id="documentUrl" type="url" required></div>
+   <div class="field"><label for="documentDescription">Description</label><input id="documentDescription" maxlength="500"></div><button type="submit">Save document link</button>
+  </form><div id="adminDocumentsList"></div>
+ </section>
+ <section id="balancesPanel" class="admin-section hidden">
+  <h2>Membership Balance Management</h2>
+  <form id="balanceForm" class="feature-form">
+   <div class="field"><label for="balanceMember">Member</label><select id="balanceMember" required></select></div>
+   <div class="field"><label for="balanceAmount">Outstanding balance (LKR)</label><input id="balanceAmount" type="number" min="0" step="0.01" required></div>
+   <div class="field"><label for="balanceDescription">Payment description</label><input id="balanceDescription" maxlength="500" required></div>
+   <button type="submit">Save membership balance</button>
+  </form><div id="adminBalancesList"></div>
+ </section>
  <div class="panel">
   <h2>Change Administrator Password</h2>
   <p>Enter your current password, your new password, and re-enter the new password to verify it.</p>
@@ -128,12 +176,12 @@ const $=id=>document.getElementById(id);
 function message(id,text,type="info"){const el=$(id);el.textContent=text;el.className="notice"+(type==="error"?" error":type==="success"?" success":"");}
 function configured(){return SUPABASE_URL.startsWith("https://")&&!SUPABASE_URL.includes("YOUR_")&&!SUPABASE_ANON_KEY.includes("YOUR_");}
 function showAuth(mode){activeMode=mode;$("authView").classList.remove("hidden");$("resetView").classList.add("hidden");$("memberView").classList.add("hidden");$("adminView").classList.add("hidden");$("message").classList.add("hidden");$("loginForm").classList.toggle("hidden",mode!=="login");$("registerForm").classList.toggle("hidden",mode!=="register");$("authTitle").textContent=mode==="login"?"Member Login":"Member Registration";$("authIntro").textContent=mode==="login"?"Sign in to enter the private Member Area. Only administrator-approved members can enter.":"Register with your details. The administrator must approve your account before access."; $("switchAuth").textContent=mode==="login"?"Create an account":"Already registered? Login";$("forgotPassword").classList.toggle("hidden",mode!=="login");}
-function showDashboard(which){$("authView").classList.add("hidden");$("memberView").classList.toggle("hidden",which!=="member");$("adminView").classList.toggle("hidden",which!=="admin");$("navLogin").classList.add("hidden");$("navRegister").classList.add("hidden");$("memberLoungeMenu").classList.remove("hidden");$("navAdminApproval").classList.toggle("hidden",currentRole!=="admin");$("backToAdmin").classList.toggle("hidden",!(currentRole==="admin"&&which==="member"));$("memberLoungeDropdown").classList.add("hidden");$("memberAreaSubmenu").classList.add("hidden");}
+function showDashboard(which){$("authView").classList.add("hidden");$("memberView").classList.toggle("hidden",which!=="member");$("adminView").classList.toggle("hidden",which!=="admin");$("navLogin").classList.add("hidden");$("navRegister").classList.add("hidden");$("memberLoungeMenu").classList.remove("hidden");$("adminMenuGroup").classList.toggle("hidden",currentRole!=="admin");$("backToAdmin").classList.toggle("hidden",!(currentRole==="admin"&&which==="member"));$("memberLoungeDropdown").classList.add("hidden");$("memberAreaSubmenu").classList.add("hidden");}
 function startInactivityTimer(){clearTimeout(sessionTimer);sessionTimer=setTimeout(async()=>{await signOut();message("message","Your session was automatically logged out after 15 minutes of inactivity. Please log in again.","error");},INACTIVITY_LIMIT);}
 function recordActivity(){if(db&&!$("authView").classList.contains("hidden"))return;if(db&&document.querySelector("#memberLoungeMenu")&&!$("memberLoungeMenu").classList.contains("hidden"))startInactivityTimer();}
 ["click","keydown","mousemove","touchstart","scroll"].forEach(evt=>document.addEventListener(evt,recordActivity,{passive:true}));
-async function signOut(){clearTimeout(sessionTimer);if(db)await db.auth.signOut();currentRole="member";$("memberLoungeMenu").classList.add("hidden");$("navAdminApproval").classList.add("hidden");$("navLogin").classList.remove("hidden");$("navRegister").classList.remove("hidden");showAuth("login");}
-async function getProfile(user){const {data,error}=await db.from("profiles").select("id,email,full_name,phone,status,role").eq("id",user.id).single();if(error)throw error;return data;}
+async function signOut(){clearTimeout(sessionTimer);if(db)await db.auth.signOut();currentRole="member";$("memberLoungeMenu").classList.add("hidden");$("adminMenuGroup").classList.add("hidden");$("navLogin").classList.remove("hidden");$("navRegister").classList.remove("hidden");showAuth("login");}
+async function getProfile(user){const {data,error}=await db.from("profiles").select("id,email,full_name,phone,status,role,membership_no,photo_path").eq("id",user.id).single();if(error)throw error;return data;}
 async function routeUser(user){const p=await getProfile(user);if(p.status!=="approved"){await db.auth.signOut();showAuth("login");message("message",p.status==="rejected"?"Your registration was not approved. Please contact the administrator.":"Your registration is pending Administrator approval. Please wait for approval.","error");return;}
 currentRole=p.role||"member";loginAt=user.last_sign_in_at?new Date(user.last_sign_in_at):new Date();
 showDashboard(currentRole==="admin"?"admin":"member");
@@ -141,12 +189,104 @@ const displayName=p.full_name||"Member";$("memberWelcome").textContent="Welcome,
 if(currentRole==="admin"){$("adminWelcome").textContent="Welcome, "+displayName;await loadMembers();}}
 async function loadMembers(){const body=$("memberRows");body.innerHTML="<tr><td colspan='4'>Loading…</td></tr>";try{const {data,error}=await db.from("profiles").select("id,full_name,email,phone,status,created_at").order("created_at",{ascending:false});if(error)throw error;body.innerHTML="";if(!data.length){body.innerHTML="<tr><td colspan='4'>No registrations found.</td></tr>";return;}data.forEach(m=>{const tr=document.createElement("tr");const name=document.createElement("td");name.textContent=(m.full_name||"Member")+" · "+(m.email||"");const phone=document.createElement("td");phone.textContent=m.phone||"—";const stat=document.createElement("td");const pill=document.createElement("span");pill.className="pill "+(m.status==="approved"?"approved":m.status==="rejected"?"rejected":"");pill.textContent=m.status;stat.append(pill);const act=document.createElement("td");act.className="actions";if(m.status!=="approved"){const b=document.createElement("button");b.className="small";b.textContent="Approve";b.onclick=()=>updateStatus(m.id,"approved");act.append(b);}if(m.status!=="rejected"){const b=document.createElement("button");b.className="danger small";b.textContent="Reject";b.onclick=()=>updateStatus(m.id,"rejected");act.append(b);}tr.append(name,phone,stat,act);body.append(tr);});}catch(e){message("adminMessage",e.message||"Could not load members.","error");body.innerHTML="<tr><td colspan='4'>Unable to load members.</td></tr>";}}
 async function updateStatus(id,status){try{const {error}=await db.from("profiles").update({status}).eq("id",id);if(error)throw error;message("adminMessage","Member status updated to "+status+".","success");await loadMembers();}catch(e){message("adminMessage",e.message||"Update failed.","error");}}
+
+const PHOTO_BUCKET="member-photos";let adminMembersCache=[];
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function lkr(v){return Number(v||0).toLocaleString("en-LK",{minimumFractionDigits:2,maximumFractionDigits:2});}
+async function loadMemberExtras(p,user){
+ $("displayMembershipNo").textContent=p.membership_no||"Not yet allocated";
+ await loadOwnDocs(user.id);await loadOwnBalance(user.id);await loadOwnPhoto(user.id,p.photo_path);
+}
+async function loadOwnDocs(uid){
+ const el=$("myDocuments");try{const {data,error}=await db.from("member_documents").select("id,document_name,description,google_drive_url,created_at").eq("member_id",uid).order("created_at",{ascending:false});if(error)throw error;
+ el.innerHTML=data.length?data.map(d=>`<div class="document-item"><strong>${esc(d.document_name)}</strong><p>${esc(d.description||"")}</p><a href="${esc(d.google_drive_url)}" target="_blank" rel="noopener noreferrer">Open document ↗</a></div>`).join(""):"<span class='muted'>No documents assigned yet.</span>";
+ }catch(e){el.textContent="Could not load documents: "+e.message;}
+}
+async function loadOwnBalance(uid){
+ const el=$("memberBalance");try{const {data,error}=await db.from("membership_accounts").select("balance_due,description").eq("member_id",uid).maybeSingle();if(error)throw error;
+ el.innerHTML=data?`<div class="balance-amount">Rs. ${lkr(data.balance_due)}</div><p>${esc(data.description||"")}</p>`:"<span class='muted'>No balance recorded.</span>";
+ }catch(e){el.textContent="Could not load balance: "+e.message;}
+}
+async function loadOwnPhoto(uid,path){
+ $("memberPhoto").classList.add("hidden");$("memberAvatar").classList.remove("hidden");if(!path)return;
+ const {data,error}=await db.storage.from(PHOTO_BUCKET).createSignedUrl(path,3600);if(!error&&data?.signedUrl){$("memberPhoto").src=data.signedUrl;$("memberPhoto").classList.remove("hidden");$("memberAvatar").classList.add("hidden");}
+}
+$("memberPhotoInput").addEventListener("change",async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{if(!file.type.startsWith("image/")||file.size>5*1024*1024)throw new Error("Choose an image smaller than 5 MB.");
+ const {data:{user},error:ue}=await db.auth.getUser();if(ue||!user)throw ue||new Error("Please sign in again.");
+ const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=`${user.id}/profile.${ext}`;
+ const {error}=await db.storage.from(PHOTO_BUCKET).upload(path,file,{upsert:true,contentType:file.type});if(error)throw error;
+ const {error:pe}=await db.from("profiles").update({photo_path:path}).eq("id",user.id);if(pe)throw pe;
+ await loadOwnPhoto(user.id,path);message("passwordMessage","Profile photograph updated.","success");
+ }catch(err){message("passwordMessage","Photo upload failed: "+err.message,"error");}finally{e.target.value="";}
+});
+async function refreshAdminData(){
+ const {data,error}=await db.from("profiles").select("id,email,full_name,phone,status,role,membership_no,photo_path,created_at").order("created_at",{ascending:false});if(error)throw error;adminMembersCache=data||[];
+ const options=adminMembersCache.map(m=>`<option value="${m.id}">${esc(m.full_name||m.email)} — ${esc(m.status)}</option>`).join("");
+ $("documentMember").innerHTML=options;$("balanceMember").innerHTML=options;
+ await renderDirectory();await renderAdminDocs();await renderAdminBalances();
+}
+async function renderDirectory(){
+ const body=$("directoryRows");body.innerHTML="";
+ for(const m of adminMembersCache){let img="<span class='muted'>No photo</span>";
+ if(m.photo_path){const {data}=await db.storage.from(PHOTO_BUCKET).createSignedUrl(m.photo_path,3600);if(data?.signedUrl)img=`<img class="photo-cell" src="${data.signedUrl}" alt="Member photograph">`;}
+ const tr=document.createElement("tr");tr.innerHTML=`<td>${img}</td><td><strong>${esc(m.full_name||"Member")}</strong><br><span class="muted">${esc(m.email)}</span></td><td>${esc(m.status)}</td><td><input id="memberno-${m.id}" value="${esc(m.membership_no||"")}" placeholder="ACESL-001"></td><td><div class="inline-actions"><button class="small" data-save-no="${m.id}">Save</button>${m.status!=="approved"?`<button class="danger small" data-remove-profile="${m.id}">Remove</button>`:""}</div></td>`;body.append(tr);}
+ body.querySelectorAll("[data-save-no]").forEach(b=>b.onclick=()=>saveNo(b.dataset.saveNo));body.querySelectorAll("[data-remove-profile]").forEach(b=>b.onclick=()=>removeProfile(b.dataset.removeProfile));
+}
+async function saveNo(id){
+ const membership_no=$("memberno-"+id).value.trim();if(!membership_no){message("adminMessage","Enter a membership number.","error");return;}
+ try{const {data,error}=await db.from("profiles").update({membership_no}).eq("id",id).select("id").maybeSingle();if(error)throw error;if(!data)throw new Error("No row updated; check administrator RLS permissions.");message("adminMessage","Membership number saved.","success");await refreshAdminData();}
+ catch(e){message("adminMessage",e.message,"error");}
+}
+async function removeProfile(id){
+ const m=adminMembersCache.find(x=>x.id===id);if(!m||m.status==="approved")return;
+ if(!confirm(`Remove ${m.full_name||m.email} from the portal profile list? The Auth account itself will not be deleted.`))return;
+ try{const {error}=await db.from("profiles").delete().eq("id",id);if(error)throw error;message("adminMessage","Portal profile removed. The Supabase Auth identity still exists; permanent deletion needs a secure server-side function.","success");await loadMembers();await refreshAdminData();}
+ catch(e){message("adminMessage",e.message,"error");}
+}
+$("documentForm").onsubmit=async e=>{
+ e.preventDefault();try{const row={member_id:$("documentMember").value,document_name:$("documentName").value.trim(),google_drive_url:$("documentUrl").value.trim(),description:$("documentDescription").value.trim()};
+ if(!/^https:\/\/(drive\.google\.com|docs\.google\.com)\//i.test(row.google_drive_url))throw new Error("Enter a valid Google Drive or Google Docs HTTPS link.");
+ const id=$("documentId").value;const q=id?db.from("member_documents").update(row).eq("id",id):db.from("member_documents").insert(row);const {error}=await q;if(error)throw error;
+ $("documentForm").reset();$("documentId").value="";message("adminMessage","Document link saved.","success");await renderAdminDocs();
+ }catch(err){message("adminMessage",err.message,"error");}
+};
+async function renderAdminDocs(){
+ const el=$("adminDocumentsList");try{const {data,error}=await db.from("member_documents").select("id,member_id,document_name,description,google_drive_url,profiles(full_name,email)").order("created_at",{ascending:false});if(error)throw error;
+ el.innerHTML=data.map(d=>`<div class="document-item"><strong>${esc(d.document_name)}</strong> — ${esc(d.profiles?.full_name||d.profiles?.email||"Member")}<p>${esc(d.description||"")}</p><a href="${esc(d.google_drive_url)}" target="_blank" rel="noopener noreferrer">Open link</a> <button class="secondary small" data-edit-doc="${d.id}">Edit</button> <button class="danger small" data-del-doc="${d.id}">Remove</button></div>`).join("")||"<p class='muted'>No documents assigned.</p>";
+ el.querySelectorAll("[data-edit-doc]").forEach(b=>b.onclick=()=>editDoc(b.dataset.editDoc));el.querySelectorAll("[data-del-doc]").forEach(b=>b.onclick=()=>deleteDoc(b.dataset.delDoc));
+ }catch(e){el.textContent="Could not load documents: "+e.message;}
+}
+async function editDoc(id){const {data,error}=await db.from("member_documents").select("*").eq("id",id).single();if(error){message("adminMessage",error.message,"error");return;}
+ $("documentId").value=data.id;$("documentMember").value=data.member_id;$("documentName").value=data.document_name;$("documentUrl").value=data.google_drive_url;$("documentDescription").value=data.description||"";$("documentForm").scrollIntoView({behavior:"smooth"});}
+async function deleteDoc(id){if(!confirm("Remove this document assignment?"))return;const {error}=await db.from("member_documents").delete().eq("id",id);if(error)message("adminMessage",error.message,"error");else{message("adminMessage","Document removed.","success");await renderAdminDocs();}}
+$("balanceForm").onsubmit=async e=>{
+ e.preventDefault();try{const row={member_id:$("balanceMember").value,balance_due:Number($("balanceAmount").value),description:$("balanceDescription").value.trim()};if(!Number.isFinite(row.balance_due)||row.balance_due<0)throw new Error("Enter a valid balance.");
+ const {error}=await db.from("membership_accounts").upsert(row,{onConflict:"member_id"});if(error)throw error;$("balanceForm").reset();message("adminMessage","Membership balance saved.","success");await renderAdminBalances();
+ }catch(err){message("adminMessage",err.message,"error");}
+};
+async function renderAdminBalances(){
+ const el=$("adminBalancesList");try{const {data,error}=await db.from("membership_accounts").select("member_id,balance_due,description,profiles(full_name,email)").order("updated_at",{ascending:false});if(error)throw error;
+ el.innerHTML=data.map(a=>`<div class="document-item"><strong>${esc(a.profiles?.full_name||a.profiles?.email||"Member")}</strong><div class="balance-amount">Rs. ${lkr(a.balance_due)}</div><p>${esc(a.description||"")}</p><button class="secondary small" data-edit-balance="${a.member_id}">Edit</button></div>`).join("")||"<p class='muted'>No balances recorded.</p>";
+ el.querySelectorAll("[data-edit-balance]").forEach(b=>b.onclick=()=>editBalance(b.dataset.editBalance));
+ }catch(e){el.textContent="Could not load balances: "+e.message;}
+}
+async function editBalance(id){const {data,error}=await db.from("membership_accounts").select("*").eq("member_id",id).single();if(error){message("adminMessage",error.message,"error");return;}
+ $("balanceMember").value=data.member_id;$("balanceAmount").value=data.balance_due;$("balanceDescription").value=data.description||"";$("balanceForm").scrollIntoView({behavior:"smooth"});}
+document.querySelectorAll("[data-admin-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-admin-tab]").forEach(x=>x.classList.toggle("active",x===b));["approvalPanel","directoryPanel","documentsPanel","balancesPanel"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.adminTab));}));
+function openAdminPanel(panel){if(currentRole!=="admin"){message("message","Administrator access only.","error");return;}showDashboard("admin");document.querySelector(`[data-admin-tab="${panel}"]`).click();refreshAdminData().catch(e=>message("adminMessage",e.message,"error"));}
+$("navAdminDashboard").onclick=e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");openAdminPanel("approvalPanel");};
+$("navAdminDocuments").onclick=e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");openAdminPanel("documentsPanel");};
+$("navAdminBalances").onclick=e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");openAdminPanel("balancesPanel");};
+$("navAdminDirectory").onclick=e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");openAdminPanel("directoryPanel");};
+
 $("navLogin").onclick=e=>{e.preventDefault();showAuth("login");};
 $("memberLoungeToggle").onclick=()=>{$("memberLoungeDropdown").classList.toggle("hidden");};
 document.addEventListener("click",e=>{if(!$("memberLoungeMenu").contains(e.target)){$("memberLoungeDropdown").classList.add("hidden");$("memberAreaSubmenu").classList.add("hidden");}});
 $("memberAreaSubmenuToggle").onclick=()=>{$("memberAreaSubmenu").classList.toggle("hidden");};
 $("navPasswordChange").onclick=e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");$("memberAreaSubmenu").classList.add("hidden");if(currentRole==="admin")openMemberArea();else if(currentRole==="member"&&!$("memberView").classList.contains("hidden")){$("passwordForm").scrollIntoView({behavior:"smooth",block:"center"});}else{message("message","Please log in to access password settings.","error");showAuth("login");}};
-$("navAdminApproval").onclick=async e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");if(currentRole!=="admin"){message("message","Administrator access only.","error");return;}showDashboard("admin");await loadMembers();$("memberRows").scrollIntoView({behavior:"smooth",block:"center"});};
+$("navAdminApproval").onclick=async e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");if(currentRole!=="admin"){message("message","Administrator access only.","error");return;}showDashboard("admin");document.querySelector('[data-admin-tab="approvalPanel"]').click();await loadMembers();await refreshAdminData();$("memberRows").scrollIntoView({behavior:"smooth",block:"center"});};
 function openMemberArea(){if(!db||currentRole!=="admin"){message("adminMessage","Only the signed-in administrator can open this area.","error");return;}showDashboard("member");startInactivityTimer();window.scrollTo({top:0,behavior:"smooth"});}
 $("viewMemberArea").addEventListener("click",openMemberArea);
 $("navMemberArea").addEventListener("click",e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");$("memberAreaSubmenu").classList.add("hidden");openMemberArea();});
