@@ -214,7 +214,8 @@ async function routeUser(user){const p=await getProfile(user);if(p.status!=="app
 currentRole=p.role||"member";loginAt=user.last_sign_in_at?new Date(user.last_sign_in_at):new Date();
 showDashboard(currentRole==="admin"?"admin":"member");
 const displayName=p.full_name||"Member";$("memberWelcome").textContent="Welcome, "+displayName;$("displayMemberName").textContent=displayName;$("displayMemberEmail").textContent=p.email||user.email||"";$("displayLoginTime").textContent=loginAt.toLocaleString();$("memberAvatar").textContent=displayName.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();$("memberProfile").textContent=(p.email||user.email||"")+(p.phone?" · "+p.phone:"");startInactivityTimer();
-if(currentRole==="admin"){$("adminWelcome").textContent="Welcome, "+displayName;await loadMembers();}}
+ await loadMemberExtras(p,user);
+ if(currentRole==="admin"){$("adminWelcome").textContent="Welcome, "+displayName;await loadMembers();}}
 async function loadMembers(){const body=$("memberRows");body.innerHTML="<tr><td colspan='4'>Loading…</td></tr>";try{const {data,error}=await db.from("profiles").select("id,full_name,email,phone,status,created_at").order("created_at",{ascending:false});if(error)throw error;body.innerHTML="";if(!data.length){body.innerHTML="<tr><td colspan='4'>No registrations found.</td></tr>";return;}data.forEach(m=>{const tr=document.createElement("tr");const name=document.createElement("td");name.textContent=(m.full_name||"Member")+" · "+(m.email||"");const phone=document.createElement("td");phone.textContent=m.phone||"—";const stat=document.createElement("td");const pill=document.createElement("span");pill.className="pill "+(m.status==="approved"?"approved":m.status==="rejected"?"rejected":"");pill.textContent=m.status;stat.append(pill);const act=document.createElement("td");act.className="actions";if(m.status!=="approved"){const b=document.createElement("button");b.className="small";b.textContent="Approve";b.onclick=()=>updateStatus(m.id,"approved");act.append(b);}if(m.status!=="rejected"){const b=document.createElement("button");b.className="danger small";b.textContent="Reject";b.onclick=()=>updateStatus(m.id,"rejected");act.append(b);}tr.append(name,phone,stat,act);body.append(tr);});}catch(e){message("adminMessage",e.message||"Could not load members.","error");body.innerHTML="<tr><td colspan='4'>Unable to load members.</td></tr>";}}
 async function updateStatus(id,status){try{const {error}=await db.from("profiles").update({status}).eq("id",id);if(error)throw error;message("adminMessage","Member status updated to "+status+".","success");await loadMembers();}catch(e){message("adminMessage",e.message||"Update failed.","error");}}
 
@@ -275,8 +276,11 @@ async function renderDirectory(){
  const body=$("directoryRows");body.innerHTML="";
  for(const m of adminMembersCache){let img="<span class='muted'>No photo</span>";
  if(m.photo_path){const {data}=await db.storage.from(PHOTO_BUCKET).createSignedUrl(m.photo_path,3600);if(data?.signedUrl)img=`<img class="photo-cell" src="${data.signedUrl}" alt="Member photograph">`;}
- const tr=document.createElement("tr");tr.innerHTML=`<td>${img}</td><td><strong>${esc(m.full_name||"Member")}</strong><br><span class="muted">${esc(m.email)}</span></td><td>${esc(m.status)}</td><td><input id="memberno-${m.id}" value="${esc(m.membership_no||"")}" placeholder="Enter M001"></td><td><div class="inline-actions"><button class="small" data-save-no="${m.id}">Save</button><button class="secondary small" data-clear-no="${m.id}">Clear</button>${m.status!=="approved"?`<button class="danger small" data-remove-profile="${m.id}">Remove</button>`:""}</div></td>`;body.append(tr);}
- body.querySelectorAll("[data-save-no]").forEach(b=>b.onclick=()=>saveNo(b.dataset.saveNo));body.querySelectorAll("[data-clear-no]").forEach(b=>b.onclick=()=>{const input=$("memberno-"+b.dataset.clearNo);if(input)input.value="";});body.querySelectorAll("[data-remove-profile]").forEach(b=>b.onclick=()=>removeProfile(b.dataset.removeProfile));
+ const tr=document.createElement("tr");tr.innerHTML=`<td>${img}</td><td><strong>${esc(m.full_name||"Member")}</strong><br><span class="muted">${esc(m.email)}</span></td><td>${esc(m.status)}</td><td><input id="memberno-${m.id}" value="${esc(m.membership_no||"")}" placeholder="Enter M001" aria-label="Membership number"></td><td><div class="inline-actions"><button type="button" class="small" data-save-no="${m.id}">Save Number</button><button type="button" class="secondary small" data-delete-no="${m.id}">Remove Number</button>${m.status!=="approved"?`<button type="button" class="danger small" data-remove-profile="${m.id}">Delete Pending Profile</button>`:""}</div></td>`;body.append(tr);}
+ body.querySelectorAll("[data-save-no]").forEach(b=>b.onclick=()=>saveNo(b.dataset.saveNo));
+ body.querySelectorAll("[data-delete-no]").forEach(b=>b.onclick=()=>deleteNo(b.dataset.deleteNo));
+ body.querySelectorAll("[data-remove-profile]").forEach(b=>b.onclick=()=>removeProfile(b.dataset.removeProfile));
+ filterMemberDirectory();
 }
 function filterMemberDirectory(){
  const q=($("memberSearch")?.value||"").trim().toLowerCase();
@@ -288,9 +292,32 @@ $("memberSearch").addEventListener("input",filterMemberDirectory);
 $("clearMemberSearch").onclick=()=>{$("memberSearch").value="";filterMemberDirectory();};
 
 async function saveNo(id){
- const membership_no=$("memberno-"+id).value.trim();if(!membership_no){message("adminMessage","Enter a membership number.","error");return;}
- try{const {data,error}=await db.from("profiles").update({membership_no}).eq("id",id).select("id").maybeSingle();if(error)throw error;if(!data)throw new Error("No row updated; check administrator RLS permissions.");message("adminMessage","Membership number saved.","success");await refreshAdminData();}
- catch(e){message("adminMessage",e.message,"error");}
+ const membership_no=$("memberno-"+id)?.value.trim().toUpperCase();
+ if(!membership_no){message("adminMessage","Enter a membership number, for example M001. Use Remove Number to clear an existing number.","error");return;}
+ if(!/^M[0-9]{3,}$/.test(membership_no)){message("adminMessage","Use the format M001, M002, M003 (M followed by at least three digits).","error");return;}
+ try{
+  const {data,error}=await db.from("profiles").update({membership_no}).eq("id",id).select("id,membership_no").maybeSingle();
+  if(error){
+   if(error.code==="23505")throw new Error("That membership number is already assigned to another member. Enter a unique number.");
+   if(error.code==="42501")throw new Error("Supabase denied the update. Apply the administrator membership SQL supplied with this file.");
+   throw error;
+  }
+  if(!data)throw new Error("No member record was updated. Check your administrator role and the Supabase UPDATE policy.");
+  message("adminMessage",`Membership number ${data.membership_no} saved successfully.`,"success");
+  await refreshAdminData();
+ }catch(e){message("adminMessage",e.message||"Could not save membership number.","error");}
+}
+async function deleteNo(id){
+ const m=adminMembersCache.find(x=>x.id===id);if(!m)return;
+ if(!m.membership_no){message("adminMessage","This member does not currently have a membership number.","error");return;}
+ if(!confirm(`Remove membership number ${m.membership_no} from ${m.full_name||m.email}? The member profile will remain.`))return;
+ try{
+  const {data,error}=await db.from("profiles").update({membership_no:null}).eq("id",id).select("id").maybeSingle();
+  if(error)throw error;
+  if(!data)throw new Error("No member record was updated. Check administrator UPDATE permissions in Supabase.");
+  message("adminMessage","Membership number removed. The member profile has been retained.","success");
+  await refreshAdminData();
+ }catch(e){message("adminMessage",e.message||"Could not remove membership number.","error");}
 }
 async function removeProfile(id){
  const m=adminMembersCache.find(x=>x.id===id);if(!m||m.status==="approved")return;
@@ -460,7 +487,7 @@ document.addEventListener("click",e=>{if(!$("memberLoungeMenu").contains(e.targe
 $("memberAreaSubmenuToggle").onclick=()=>{$("memberAreaSubmenu").classList.toggle("hidden");};
 $("navPasswordChange").onclick=e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");$("memberAreaSubmenu").classList.add("hidden");if(currentRole==="admin")openMemberArea();else if(currentRole==="member"&&!$("memberView").classList.contains("hidden")){$("passwordForm").scrollIntoView({behavior:"smooth",block:"center"});}else{message("message","Please log in to access password settings.","error");showAuth("login");}};
 $("navAdminApproval").onclick=async e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");if(currentRole!=="admin"){message("message","Administrator access only.","error");return;}showDashboard("admin");document.querySelector('[data-admin-tab="approvalPanel"]').click();await loadMembers();await refreshAdminData();$("memberRows").scrollIntoView({behavior:"smooth",block:"center"});};
-function openMemberArea(){if(!db||currentRole!=="admin"){message("adminMessage","Only the signed-in administrator can open this area.","error");return;}showDashboard("member");startInactivityTimer();window.scrollTo({top:0,behavior:"smooth"});}
+async function openMemberArea(){if(!db||currentRole!=="admin"){message("adminMessage","Only the signed-in administrator can open this area.","error");return;}showDashboard("member");try{const {data:{user},error}=await db.auth.getUser();if(error||!user)throw error||new Error("Please sign in again.");const p=await getProfile(user);await loadMemberExtras(p,user);}catch(e){message("passwordMessage","Could not load your member information: "+e.message,"error");}startInactivityTimer();window.scrollTo({top:0,behavior:"smooth"});}
 $("viewMemberArea").addEventListener("click",openMemberArea);
 $("navMemberArea").addEventListener("click",e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");$("memberAreaSubmenu").classList.add("hidden");openMemberArea();});
 $("backToAdmin").onclick=async()=>{if(currentRole!=="admin")return;showDashboard("admin");await loadMembers();};
