@@ -46,11 +46,25 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
   <div class="field"><label for="regName">Full name</label><input id="regName" maxlength="100" required placeholder="Your full name"></div>
   <div class="field"><label for="regPhone">Telephone number</label><input id="regPhone" type="tel" maxlength="30" placeholder="+94…"></div>
   <div class="field"><label for="regEmail">Email address</label><input id="regEmail" type="email" required autocomplete="email" placeholder="you@example.com"></div>
-  <div class="field"><label for="regPassword">Password (minimum 8 characters)</label><input id="regPassword" type="password" minlength="8" required autocomplete="new-password"></div>
+  <div class="field"><label for="regPassword">New Password (minimum 8 characters)</label><input id="regPassword" type="password" minlength="8" required autocomplete="new-password"></div>
+  <div class="field"><label for="regConfirmPassword">Re-type Password</label><input id="regConfirmPassword" type="password" minlength="8" required autocomplete="new-password"></div>
   <button class="full" id="registerButton">Submit Registration</button>
  </form>
  <div class="links"><a href="#" id="switchAuth">Create an account</a><a href="#" id="forgotPassword">Forgot password?</a></div>
  <p class="muted">New accounts remain pending until the administrator approves them. Email verification may also be required by Supabase.</p>
+</section>
+
+<section id="resetView" class="card narrow hidden">
+ <div class="eyebrow">Account recovery</div>
+ <h1>Set a New Password</h1>
+ <p>Enter your new password twice to confirm it.</p>
+ <div id="resetMessage" class="notice hidden" role="status"></div>
+ <form id="resetForm">
+  <div class="field"><label for="resetNewPassword">New password (minimum 8 characters)</label><input id="resetNewPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+  <div class="field"><label for="resetConfirmPassword">Re-type new password</label><input id="resetConfirmPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+  <button class="full" id="resetButton" type="submit">Update Password</button>
+ </form>
+ <div class="links"><a href="#" id="backToLogin">Back to Login</a></div>
 </section>
 
 <section id="memberView" class="card hidden">
@@ -113,7 +127,7 @@ const INACTIVITY_LIMIT=15*60*1000;
 const $=id=>document.getElementById(id);
 function message(id,text,type="info"){const el=$(id);el.textContent=text;el.className="notice"+(type==="error"?" error":type==="success"?" success":"");}
 function configured(){return SUPABASE_URL.startsWith("https://")&&!SUPABASE_URL.includes("YOUR_")&&!SUPABASE_ANON_KEY.includes("YOUR_");}
-function showAuth(mode){activeMode=mode;$("authView").classList.remove("hidden");$("memberView").classList.add("hidden");$("adminView").classList.add("hidden");$("message").classList.add("hidden");$("loginForm").classList.toggle("hidden",mode!=="login");$("registerForm").classList.toggle("hidden",mode!=="register");$("authTitle").textContent=mode==="login"?"Member Login":"Member Registration";$("authIntro").textContent=mode==="login"?"Sign in to enter the private Member Area. Only administrator-approved members can enter.":"Register with your details. The administrator must approve your account before access."; $("switchAuth").textContent=mode==="login"?"Create an account":"Already registered? Login";$("forgotPassword").classList.toggle("hidden",mode!=="login");}
+function showAuth(mode){activeMode=mode;$("authView").classList.remove("hidden");$("resetView").classList.add("hidden");$("memberView").classList.add("hidden");$("adminView").classList.add("hidden");$("message").classList.add("hidden");$("loginForm").classList.toggle("hidden",mode!=="login");$("registerForm").classList.toggle("hidden",mode!=="register");$("authTitle").textContent=mode==="login"?"Member Login":"Member Registration";$("authIntro").textContent=mode==="login"?"Sign in to enter the private Member Area. Only administrator-approved members can enter.":"Register with your details. The administrator must approve your account before access."; $("switchAuth").textContent=mode==="login"?"Create an account":"Already registered? Login";$("forgotPassword").classList.toggle("hidden",mode!=="login");}
 function showDashboard(which){$("authView").classList.add("hidden");$("memberView").classList.toggle("hidden",which!=="member");$("adminView").classList.toggle("hidden",which!=="admin");$("navLogin").classList.add("hidden");$("navRegister").classList.add("hidden");$("memberLoungeMenu").classList.remove("hidden");$("navAdminApproval").classList.toggle("hidden",currentRole!=="admin");$("backToAdmin").classList.toggle("hidden",!(currentRole==="admin"&&which==="member"));$("memberLoungeDropdown").classList.add("hidden");$("memberAreaSubmenu").classList.add("hidden");}
 function startInactivityTimer(){clearTimeout(sessionTimer);sessionTimer=setTimeout(async()=>{await signOut();message("message","Your session was automatically logged out after 15 minutes of inactivity. Please log in again.","error");},INACTIVITY_LIMIT);}
 function recordActivity(){if(db&&!$("authView").classList.contains("hidden"))return;if(db&&document.querySelector("#memberLoungeMenu")&&!$("memberLoungeMenu").classList.contains("hidden"))startInactivityTimer();}
@@ -139,8 +153,52 @@ $("navMemberArea").addEventListener("click",e=>{e.preventDefault();$("memberLoun
 $("backToAdmin").onclick=async()=>{if(currentRole!=="admin")return;showDashboard("admin");await loadMembers();};
 $("memberLogout").onclick=signOut;$("adminLogout").onclick=signOut;$("navRegister").onclick=e=>{e.preventDefault();showAuth("register");};$("navLogout").onclick=e=>{e.preventDefault();signOut();};$("switchAuth").onclick=e=>{e.preventDefault();showAuth(activeMode==="login"?"register":"login");};
 $("loginForm").onsubmit=async e=>{e.preventDefault();if(!configured()){message("message","Set your Supabase Project URL and anon/public key in this HTML file first.","error");return;}const b=$("loginButton");b.disabled=true;b.textContent="Signing in…";try{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await routeUser(data.user);}catch(err){message("message",err.message||"Login failed.","error");}finally{b.disabled=false;b.textContent="Login";}};
-$("registerForm").onsubmit=async e=>{e.preventDefault();if($("regPassword").value!==$("regConfirmPassword").value){message("message","New Password and Re-type Password do not match.","error");return;}if($("regPassword").value.length<8){message("message","New Password must contain at least 8 characters.","error");return;}if(!configured()){message("message","Set your Supabase Project URL and anon/public key in this HTML file first.","error");return;}const b=$("registerButton");b.disabled=true;b.textContent="Submitting…";try{const {data,error}=await db.auth.signUp({email:$("regEmail").value.trim(),password:$("regPassword").value,options:{data:{full_name:$("regName").value.trim(),phone:$("regPhone").value.trim()}}});if(error)throw error;message("message","Registration submitted successfully. Your account is PENDING Administrator approval. You will be able to enter the Member Area only after the Administrator approves your registration. If email verification is requested, please verify your email first.","success");$("registerForm").reset();}catch(err){message("message",err.message||"Registration failed.","error");}finally{b.disabled=false;b.textContent="Submit Registration";}};
-$("forgotPassword").onclick=async e=>{e.preventDefault();if(!configured()){message("message","Configure Supabase first.","error");return;}const email=$("loginEmail").value.trim();if(!email){message("message","Enter your email address first.","error");return;}const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.href.split("#")[0]});if(error)message("message",error.message,"error");else message("message","If the account exists, password reset instructions have been sent.","success");};
+$("registerForm").onsubmit=async e=>{
+ e.preventDefault();
+ const email=$("regEmail").value.trim().toLowerCase();
+ const password=$("regPassword").value;
+ const confirmation=$("regConfirmPassword").value;
+ if(password.length<8){message("message","Password must contain at least 8 characters.","error");return;}
+ if(password!==confirmation){message("message","The New Password and Re-type Password do not match.","error");$("regConfirmPassword").focus();return;}
+ if(!configured()||!db){message("message","Supabase is not connected. Please check the project URL and publishable key.","error");return;}
+ const b=$("registerButton");b.disabled=true;b.textContent="Submitting…";
+ try{
+  const {data,error}=await db.auth.signUp({
+   email,
+   password,
+   options:{data:{full_name:$("regName").value.trim(),phone:$("regPhone").value.trim()},
+   emailRedirectTo:location.origin+location.pathname}
+  });
+  if(error)throw error;
+  if(!data.user)throw new Error("Supabase did not return a user account. Please try again.");
+  $("registerForm").reset();
+  if(data.session){
+   message("message","Registration received. Your account is awaiting Administrator approval. You can log in after approval.","success");
+  }else{
+   message("message","Registration submitted. Please check your email and complete the Supabase email verification. Your account will remain pending until the Administrator approves it.","success");
+  }
+ }catch(err){
+  const msg=err?.message||"Registration failed.";
+  message("message","Registration failed: "+msg+" If this continues, check Supabase Auth settings and the profiles-table signup trigger/policies.","error");
+ }finally{b.disabled=false;b.textContent="Submit Registration";}
+};
+
+$("forgotPassword").onclick=async e=>{
+ e.preventDefault();
+ if(!configured()||!db){message("message","Supabase is not connected. Please check the project URL and publishable key.","error");return;}
+ const email=$("loginEmail").value.trim().toLowerCase();
+ if(!email){message("message","Enter your registered email address in the Email address field first.","error");$("loginEmail").focus();return;}
+ const link=location.origin+location.pathname;
+ try{
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:link});
+  if(error)throw error;
+  message("message","If this email is registered, Supabase will send a password-reset link. Open it on this website, then enter your new password twice.","success");
+ }catch(err){
+  message("message","Could not send the reset email: "+(err?.message||"Unknown error")+". Check Supabase Auth URL Configuration and email rate limits.","error");
+ }
+};
+
+$("backToLogin").onclick=e=>{e.preventDefault();history.replaceState(null,"",location.pathname+location.search);showAuth("login");};
 $("refreshMembers").onclick=loadMembers;
 
 async function changePassword(prefix,messageId,buttonId){
@@ -174,6 +232,44 @@ $("passwordForm").onsubmit=async e=>{
  }catch(err){message("passwordMessage",err.message||"Password change failed.","error");}
  finally{b.disabled=false;b.textContent="Change Password";}
 };
-(async()=>{showAuth("login");if(!configured()){message("message","Setup required: add your Supabase URL and anon/public key in this HTML file, then configure the database using the included SQL setup instructions.","error");return;}db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data:{session}}=await db.auth.getSession();if(session){try{await routeUser(session.user);}catch(e){await db.auth.signOut();message("message",e.message||"Could not verify account permissions.","error");}}})();
+function showRecoveryScreen(){
+ clearTimeout(sessionTimer);
+ $("authView").classList.add("hidden");$("memberView").classList.add("hidden");$("adminView").classList.add("hidden");
+ $("resetView").classList.remove("hidden");$("resetMessage").classList.add("hidden");
+ $("memberLoungeMenu").classList.add("hidden");$("navLogin").classList.add("hidden");$("navRegister").classList.add("hidden");
+}
+$("resetForm").onsubmit=async e=>{
+ e.preventDefault();
+ const password=$("resetNewPassword").value;
+ const confirmation=$("resetConfirmPassword").value;
+ if(password.length<8){message("resetMessage","Password must contain at least 8 characters.","error");return;}
+ if(password!==confirmation){message("resetMessage","The two passwords do not match. Please re-type the password.","error");$("resetConfirmPassword").focus();return;}
+ const b=$("resetButton");b.disabled=true;b.textContent="Updating…";
+ try{
+  const {data,error}=await db.auth.updateUser({password});
+  if(error)throw error;
+  $("resetForm").reset();
+  await db.auth.signOut();
+  history.replaceState(null,"",location.pathname+location.search);
+  showAuth("login");
+  message("message","Your password has been reset successfully. Please log in using your new password.","success");
+ }catch(err){
+  message("resetMessage","Password reset failed: "+(err?.message||"Unknown error")+". Please open the latest reset email link again if it has expired.","error");
+ }finally{b.disabled=false;b.textContent="Update Password";}
+};
+
+(async()=>{
+ showAuth("login");
+ if(!configured()){message("message","Setup required: check the Supabase URL and publishable key in this HTML file.","error");return;}
+ if(!window.supabase){message("message","Supabase library did not load. Check your internet connection or CDN access, then refresh.","error");return;}
+ db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ db.auth.onAuthStateChange((event)=>{
+  if(event==="PASSWORD_RECOVERY")showRecoveryScreen();
+ });
+ const {data:{session},error}=await db.auth.getSession();
+ if(error){message("message","Could not check the login session: "+error.message,"error");return;}
+ if(location.hash.includes("type=recovery")){showRecoveryScreen();return;}
+ if(session){try{await routeUser(session.user);}catch(e){await db.auth.signOut();message("message",e.message||"Could not verify account permissions.","error");}}
+})();
 </script>
 </body></html>
