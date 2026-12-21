@@ -144,7 +144,9 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
  </section>
  <section id="directoryPanel" class="admin-section hidden">
   <p class="notice">Remove deletes the portal profile only. Permanent deletion of the Supabase Auth account requires a protected server-side Edge Function.</p>
-  <h2>Member Directory & Membership Number Allocation</h2><p>Admin allocates a unique number, for example M001, M002, M003.</p><div class="inline-actions"><button type="button" id="printDirectory" class="secondary small">Print Member Directory</button></div>
+  <h2>Member Directory & Membership Number Allocation</h2><p>Only the administrator assigns membership numbers. Enter the number manually (for example M001, M002, M003) and press Save. Numbers are not automatically assigned to new registrations.</p>
+  <div class="field"><label for="memberSearch">Search members by name, email, status or membership number</label><input id="memberSearch" type="search" placeholder="Type a name, email or membership number..."></div>
+  <div class="inline-actions"><button type="button" id="clearMemberSearch" class="secondary small">Clear Search</button><button type="button" id="printDirectory" class="secondary small">Print Member Directory</button></div>
   <div class="tablewrap"><table><thead><tr><th>Photo</th><th>Member</th><th>Status</th><th>Membership number</th><th>Action</th></tr></thead><tbody id="directoryRows"></tbody></table></div>
   <div class="panel" style="margin-top:18px"><h3>Upload / Replace Member Photograph</h3>
    <form id="adminPhotoForm" class="feature-form">
@@ -220,7 +222,7 @@ const PHOTO_BUCKET="member-photos";let adminMembersCache=[];
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function lkr(v){return Number(v||0).toLocaleString("en-LK",{minimumFractionDigits:2,maximumFractionDigits:2});}
 async function loadMemberExtras(p,user){
- $("displayMembershipNo").textContent=p.membership_no||"Not yet allocated";
+ $("displayMembershipNo").textContent=(p.membership_no&&String(p.membership_no).trim())?p.membership_no:"Awaiting administrator allocation";
  await loadOwnDocs(user.id);await loadOwnBalance(user.id);await loadOwnPhoto(user.id,p.photo_path);
 }
 async function loadOwnDocs(uid){
@@ -273,9 +275,18 @@ async function renderDirectory(){
  const body=$("directoryRows");body.innerHTML="";
  for(const m of adminMembersCache){let img="<span class='muted'>No photo</span>";
  if(m.photo_path){const {data}=await db.storage.from(PHOTO_BUCKET).createSignedUrl(m.photo_path,3600);if(data?.signedUrl)img=`<img class="photo-cell" src="${data.signedUrl}" alt="Member photograph">`;}
- const tr=document.createElement("tr");tr.innerHTML=`<td>${img}</td><td><strong>${esc(m.full_name||"Member")}</strong><br><span class="muted">${esc(m.email)}</span></td><td>${esc(m.status)}</td><td><input id="memberno-${m.id}" value="${esc(m.membership_no||"")}" placeholder="ACESL-001"></td><td><div class="inline-actions"><button class="small" data-save-no="${m.id}">Save</button><button class="secondary small" data-clear-no="${m.id}">Clear</button>${m.status!=="approved"?`<button class="danger small" data-remove-profile="${m.id}">Remove</button>`:""}</div></td>`;body.append(tr);}
+ const tr=document.createElement("tr");tr.innerHTML=`<td>${img}</td><td><strong>${esc(m.full_name||"Member")}</strong><br><span class="muted">${esc(m.email)}</span></td><td>${esc(m.status)}</td><td><input id="memberno-${m.id}" value="${esc(m.membership_no||"")}" placeholder="Enter M001"></td><td><div class="inline-actions"><button class="small" data-save-no="${m.id}">Save</button><button class="secondary small" data-clear-no="${m.id}">Clear</button>${m.status!=="approved"?`<button class="danger small" data-remove-profile="${m.id}">Remove</button>`:""}</div></td>`;body.append(tr);}
  body.querySelectorAll("[data-save-no]").forEach(b=>b.onclick=()=>saveNo(b.dataset.saveNo));body.querySelectorAll("[data-clear-no]").forEach(b=>b.onclick=()=>{const input=$("memberno-"+b.dataset.clearNo);if(input)input.value="";});body.querySelectorAll("[data-remove-profile]").forEach(b=>b.onclick=()=>removeProfile(b.dataset.removeProfile));
 }
+function filterMemberDirectory(){
+ const q=($("memberSearch")?.value||"").trim().toLowerCase();
+ document.querySelectorAll("#directoryRows tr").forEach(tr=>{
+  tr.style.display=!q||tr.textContent.toLowerCase().includes(q)?"":"none";
+ });
+}
+$("memberSearch").addEventListener("input",filterMemberDirectory);
+$("clearMemberSearch").onclick=()=>{$("memberSearch").value="";filterMemberDirectory();};
+
 async function saveNo(id){
  const membership_no=$("memberno-"+id).value.trim();if(!membership_no){message("adminMessage","Enter a membership number.","error");return;}
  try{const {data,error}=await db.from("profiles").update({membership_no}).eq("id",id).select("id").maybeSingle();if(error)throw error;if(!data)throw new Error("No row updated; check administrator RLS permissions.");message("adminMessage","Membership number saved.","success");await refreshAdminData();}
