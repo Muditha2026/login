@@ -38,6 +38,22 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
 .admin-tabs button{background:#e8f1f5;color:#14566b}.admin-tabs button.active{background:var(--teal);color:#fff}
 .document-item{padding:13px;border:1px solid var(--line);border-radius:10px;margin:10px 0;background:#fff}
 .balance-amount{font-size:27px;font-weight:800;color:#b8324a}.inline-actions{display:flex;gap:7px;flex-wrap:wrap}
+
+@media print{
+ body{background:#fff!important;color:#000!important}
+ header,nav,.footer,.top-actions,.admin-tabs,.admin-member-entry,button,a.main-link,
+ #memberView,#loginView,#registerView,#resetView,#adminPasswordForm{display:none!important}
+ main{max-width:none!important;padding:0!important}
+ #adminView{display:block!important;box-shadow:none!important;border:0!important}
+ #adminView .admin-section{display:block!important;break-inside:avoid}
+ #adminView .admin-section.hidden{display:none!important}
+ .card,.panel{box-shadow:none!important;border:0!important}
+ .tablewrap{overflow:visible!important}
+ table{width:100%!important;border-collapse:collapse!important}
+ th,td{border:1px solid #777!important;padding:6px!important;color:#000!important}
+ input,select{border:0!important;color:#000!important}
+ .notice{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -114,7 +130,7 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
 
 <section id="adminView" class="card hidden">
  <div class="eyebrow">Administrator control panel</div><h1 id="adminWelcome">Admin Dashboard</h1><p>Approve or reject member registrations. Only an account assigned the administrator role can use this section.</p>
- <div class="admin-member-entry"><div><h2>PRIVATE MEMBER AREA</h2><p>The private Member Area is available to you as administrator. Click the button to open it without logging out.</p></div><button type="button" id="viewMemberArea">ENTER MEMBER AREA →</button></div><div class="top-actions"><a class="main-link" href="https://github.muditha.io" style="padding:12px 17px;border-radius:10px;font-weight:800">← Exit to Main Website</a><button type="button" id="adminLogout" class="danger">Logout</button></div>
+ <div class="admin-member-entry"><div><h2>PRIVATE MEMBER AREA</h2><p>The private Member Area is available to you as administrator. Click the button to open it without logging out.</p></div><button type="button" id="viewMemberArea">ENTER MEMBER AREA →</button></div><div class="top-actions"><a class="main-link" href="https://github.muditha.io" style="padding:12px 17px;border-radius:10px;font-weight:800">← Exit to Main Website</a><button type="button" id="printAdminDashboard" class="secondary">Print Admin Dashboard</button><button type="button" id="adminLogout" class="danger">Logout</button></div>
  <div id="adminMessage" class="notice hidden"></div>
  <div class="admin-tabs">
   <button type="button" class="active" data-admin-tab="approvalPanel">Member Approval</button>
@@ -123,22 +139,32 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
   <button type="button" data-admin-tab="balancesPanel">Membership Balances</button>
  </div>
  <section id="approvalPanel" class="admin-section">
-  <div class="row"><strong>Member registrations</strong><button id="refreshMembers" class="secondary small">Refresh list</button></div>
+  <div class="row"><strong>Member registrations</strong><div class="inline-actions"><button id="refreshMembers" class="secondary small">Refresh list</button><button type="button" id="printApprovals" class="secondary small">Print</button></div></div>
   <div class="tablewrap"><table><thead><tr><th>Member name / email</th><th>Telephone</th><th>Status</th><th>Action</th></tr></thead><tbody id="memberRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
  </section>
  <section id="directoryPanel" class="admin-section hidden">
   <p class="notice">Remove deletes the portal profile only. Permanent deletion of the Supabase Auth account requires a protected server-side Edge Function.</p>
-  <h2>Member Directory & Membership Number Allocation</h2><p>Admin allocates a unique number, for example ACESL-001.</p>
+  <h2>Member Directory & Membership Number Allocation</h2><p>Admin allocates a unique number, for example M001, M002, M003.</p><div class="inline-actions"><button type="button" id="printDirectory" class="secondary small">Print Member Directory</button></div>
   <div class="tablewrap"><table><thead><tr><th>Photo</th><th>Member</th><th>Status</th><th>Membership number</th><th>Action</th></tr></thead><tbody id="directoryRows"></tbody></table></div>
+  <div class="panel" style="margin-top:18px"><h3>Upload / Replace Member Photograph</h3>
+   <form id="adminPhotoForm" class="feature-form">
+    <div class="field"><label for="adminPhotoMember">Select member</label><select id="adminPhotoMember" required></select></div>
+    <div class="field"><label for="adminPhotoFile">Choose photograph</label><input id="adminPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" required></div>
+    <div class="field"><button type="submit" id="saveAdminPhoto">Save Member Photograph</button><button type="button" class="secondary" id="clearAdminPhoto">Clear</button></div>
+   </form>
+  </div>
  </section>
  <section id="documentsPanel" class="admin-section hidden">
-  <h2>Manage Member Documents</h2><p>Assign a Google Drive link to one member. Only that member and administrators can see it.</p>
+  <h2>Manage Member Documents</h2><p>Select a registered member, then upload a file from your computer, add a Google Drive link, or do both. Documents are visible only to that member and administrators.</p>
   <form id="documentForm" class="feature-form"><input type="hidden" id="documentId">
-   <div class="field"><label for="documentMember">Member</label><select id="documentMember" required></select></div>
-   <div class="field"><label for="documentName">Document name</label><input id="documentName" required maxlength="150"></div>
-   <div class="field"><label for="documentUrl">Google Drive URL</label><input id="documentUrl" type="url" required></div>
-   <div class="field"><label for="documentDescription">Description</label><input id="documentDescription" maxlength="500"></div><button type="submit">Save document link</button>
-  </form><div id="adminDocumentsList"></div>
+   <div class="field"><label for="documentMember">Select member</label><select id="documentMember" required></select></div>
+   <div class="field"><label for="documentName">Document name</label><input id="documentName" required maxlength="150" placeholder="e.g. Membership Certificate"></div>
+   <div class="field"><label for="documentFile">Choose file from computer (PDF, Word, Excel, image)</label><input id="documentFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.webp"></div>
+   <div class="field"><label for="documentUrl">Google Drive link (optional)</label><input id="documentUrl" type="url" placeholder="https://drive.google.com/..."></div>
+   <div class="field"><label for="documentDescription">Description</label><input id="documentDescription" maxlength="500" placeholder="Optional details"></div>
+   <div class="field"><button type="submit" id="saveDocumentButton">Save Member Document</button><button type="button" class="secondary" id="cancelDocumentEdit">Clear Form</button><button type="button" class="secondary" id="printDocuments">Print Documents</button></div>
+  </form><p class="muted">Maximum file size: 20 MB. At least one source is required: a computer file or a Google Drive link.</p>
+  <div id="adminDocumentsList"></div>
  </section>
  <section id="balancesPanel" class="admin-section hidden">
   <h2>Membership Balance Management</h2>
@@ -146,7 +172,7 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
    <div class="field"><label for="balanceMember">Member</label><select id="balanceMember" required></select></div>
    <div class="field"><label for="balanceAmount">Outstanding balance (LKR)</label><input id="balanceAmount" type="number" min="0" step="0.01" required></div>
    <div class="field"><label for="balanceDescription">Payment description</label><input id="balanceDescription" maxlength="500" required></div>
-   <button type="submit">Save membership balance</button>
+   <div class="field"><button type="submit">Save membership balance</button><button type="button" class="secondary" id="clearBalanceForm">Clear Form</button><button type="button" class="danger" id="deleteBalanceButton">Delete Selected Balance</button><button type="button" class="secondary" id="printBalances">Print Balances</button></div>
   </form><div id="adminBalancesList"></div>
  </section>
  <div class="panel">
@@ -157,7 +183,7 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
    <div class="field"><label for="adminCurrentPassword">Current password</label><input id="adminCurrentPassword" type="password" autocomplete="current-password" required></div>
    <div class="field"><label for="adminNewPassword">New password (minimum 8 characters)</label><input id="adminNewPassword" type="password" minlength="8" autocomplete="new-password" required></div>
    <div class="field"><label for="adminConfirmPassword">Re-enter new password</label><input id="adminConfirmPassword" type="password" minlength="8" autocomplete="new-password" required></div>
-   <button type="submit" id="adminChangePasswordButton">Change Password</button>
+   <div class="field"><button type="submit" id="adminChangePasswordButton">Change Password</button><button type="button" class="secondary" id="clearAdminPasswordForm">Clear Form</button></div>
   </form>
  </div>
 </section>
@@ -198,8 +224,24 @@ async function loadMemberExtras(p,user){
  await loadOwnDocs(user.id);await loadOwnBalance(user.id);await loadOwnPhoto(user.id,p.photo_path);
 }
 async function loadOwnDocs(uid){
- const el=$("myDocuments");try{const {data,error}=await db.from("member_documents").select("id,document_name,description,google_drive_url,created_at").eq("member_id",uid).order("created_at",{ascending:false});if(error)throw error;
- el.innerHTML=data.length?data.map(d=>`<div class="document-item"><strong>${esc(d.document_name)}</strong><p>${esc(d.description||"")}</p><a href="${esc(d.google_drive_url)}" target="_blank" rel="noopener noreferrer">Open document ↗</a></div>`).join(""):"<span class='muted'>No documents assigned yet.</span>";
+ const el=$("myDocuments");
+ try{
+  const {data,error}=await db.from("member_documents").select("id,document_name,description,google_drive_url,storage_path,created_at").eq("member_id",uid).order("created_at",{ascending:false});
+  if(error)throw error;
+  if(!data.length){el.innerHTML="<span class='muted'>No documents assigned yet.</span>";return;}
+  const items=[];
+  for(const d of data){
+   let fileUrl="";
+   if(d.storage_path){
+    const {data:signed,error:se}=await db.storage.from("member-documents").createSignedUrl(d.storage_path,3600);
+    if(!se&&signed?.signedUrl)fileUrl=signed.signedUrl;
+   }
+   const links=[];
+   if(fileUrl)links.push(`<a href="${esc(fileUrl)}" target="_blank" rel="noopener noreferrer">Download uploaded file ↗</a>`);
+   if(d.google_drive_url)links.push(`<a href="${esc(d.google_drive_url)}" target="_blank" rel="noopener noreferrer">Open Google Drive ↗</a>`);
+   items.push(`<div class="document-item"><strong>${esc(d.document_name)}</strong><p>${esc(d.description||"")}</p>${links.join(" · ")||"<span class='muted'>File link unavailable. Contact the administrator.</span>"}</div>`);
+  }
+  el.innerHTML=items.join("");
  }catch(e){el.textContent="Could not load documents: "+e.message;}
 }
 async function loadOwnBalance(uid){
@@ -224,15 +266,15 @@ $("memberPhotoInput").addEventListener("change",async e=>{
 async function refreshAdminData(){
  const {data,error}=await db.from("profiles").select("id,email,full_name,phone,status,role,membership_no,photo_path,created_at").order("created_at",{ascending:false});if(error)throw error;adminMembersCache=data||[];
  const options=adminMembersCache.map(m=>`<option value="${m.id}">${esc(m.full_name||m.email)} — ${esc(m.status)}</option>`).join("");
- $("documentMember").innerHTML=options;$("balanceMember").innerHTML=options;
+ $("documentMember").innerHTML=options;$("balanceMember").innerHTML=options;$("adminPhotoMember").innerHTML=options;
  await renderDirectory();await renderAdminDocs();await renderAdminBalances();
 }
 async function renderDirectory(){
  const body=$("directoryRows");body.innerHTML="";
  for(const m of adminMembersCache){let img="<span class='muted'>No photo</span>";
  if(m.photo_path){const {data}=await db.storage.from(PHOTO_BUCKET).createSignedUrl(m.photo_path,3600);if(data?.signedUrl)img=`<img class="photo-cell" src="${data.signedUrl}" alt="Member photograph">`;}
- const tr=document.createElement("tr");tr.innerHTML=`<td>${img}</td><td><strong>${esc(m.full_name||"Member")}</strong><br><span class="muted">${esc(m.email)}</span></td><td>${esc(m.status)}</td><td><input id="memberno-${m.id}" value="${esc(m.membership_no||"")}" placeholder="ACESL-001"></td><td><div class="inline-actions"><button class="small" data-save-no="${m.id}">Save</button>${m.status!=="approved"?`<button class="danger small" data-remove-profile="${m.id}">Remove</button>`:""}</div></td>`;body.append(tr);}
- body.querySelectorAll("[data-save-no]").forEach(b=>b.onclick=()=>saveNo(b.dataset.saveNo));body.querySelectorAll("[data-remove-profile]").forEach(b=>b.onclick=()=>removeProfile(b.dataset.removeProfile));
+ const tr=document.createElement("tr");tr.innerHTML=`<td>${img}</td><td><strong>${esc(m.full_name||"Member")}</strong><br><span class="muted">${esc(m.email)}</span></td><td>${esc(m.status)}</td><td><input id="memberno-${m.id}" value="${esc(m.membership_no||"")}" placeholder="ACESL-001"></td><td><div class="inline-actions"><button class="small" data-save-no="${m.id}">Save</button><button class="secondary small" data-clear-no="${m.id}">Clear</button>${m.status!=="approved"?`<button class="danger small" data-remove-profile="${m.id}">Remove</button>`:""}</div></td>`;body.append(tr);}
+ body.querySelectorAll("[data-save-no]").forEach(b=>b.onclick=()=>saveNo(b.dataset.saveNo));body.querySelectorAll("[data-clear-no]").forEach(b=>b.onclick=()=>{const input=$("memberno-"+b.dataset.clearNo);if(input)input.value="";});body.querySelectorAll("[data-remove-profile]").forEach(b=>b.onclick=()=>removeProfile(b.dataset.removeProfile));
 }
 async function saveNo(id){
  const membership_no=$("memberno-"+id).value.trim();if(!membership_no){message("adminMessage","Enter a membership number.","error");return;}
@@ -245,26 +287,146 @@ async function removeProfile(id){
  try{const {error}=await db.from("profiles").delete().eq("id",id);if(error)throw error;message("adminMessage","Portal profile removed. The Supabase Auth identity still exists; permanent deletion needs a secure server-side function.","success");await loadMembers();await refreshAdminData();}
  catch(e){message("adminMessage",e.message,"error");}
 }
+// Administrator photo upload: saves the selected member photograph in private Supabase Storage.
+$("adminPhotoForm").onsubmit=async e=>{
+ e.preventDefault();const btn=$("saveAdminPhoto");btn.disabled=true;
+ try{
+  const memberId=$("adminPhotoMember").value,file=$("adminPhotoFile").files?.[0];
+  if(!memberId)throw new Error("Select a member.");
+  if(!file)throw new Error("Choose a photograph.");
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)throw new Error("Choose a JPG, PNG or WebP image smaller than 5 MB.");
+  const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+  const path=`${memberId}/admin-profile-${Date.now()}.${ext}`;
+  const {error:upErr}=await db.storage.from(PHOTO_BUCKET).upload(path,file,{upsert:false,contentType:file.type});
+  if(upErr)throw upErr;
+  const {data:old,error:readErr}=await db.from("profiles").select("photo_path").eq("id",memberId).single();
+  if(readErr){await db.storage.from(PHOTO_BUCKET).remove([path]);throw readErr;}
+  const {error:saveErr}=await db.from("profiles").update({photo_path:path}).eq("id",memberId);
+  if(saveErr){await db.storage.from(PHOTO_BUCKET).remove([path]);throw saveErr;}
+  if(old?.photo_path&&old.photo_path!==path)await db.storage.from(PHOTO_BUCKET).remove([old.photo_path]);
+  $("adminPhotoForm").reset();message("adminMessage","Member photograph uploaded and saved successfully.","success");await refreshAdminData();
+ }catch(err){message("adminMessage","Photo upload failed: "+(err.message||err),"error");}
+ finally{btn.disabled=false;}
+};
+$("clearAdminPhoto").onclick=()=>$("adminPhotoForm").reset();
+
+function printAdminSection(sectionId){
+ const sections=[...document.querySelectorAll("#adminView .admin-section")];
+ const previous=sections.map(s=>({el:s,hidden:s.classList.contains("hidden")}));
+ sections.forEach(s=>s.classList.toggle("hidden",sectionId!=="all"&&s.id!==sectionId));
+ window.print();
+ previous.forEach(x=>x.el.classList.toggle("hidden",x.hidden));
+}
+$("printAdminDashboard").onclick=()=>printAdminSection("all");
+$("printApprovals").onclick=()=>printAdminSection("approvalPanel");
+$("printDirectory").onclick=()=>printAdminSection("directoryPanel");
+$("printDocuments").onclick=()=>printAdminSection("documentsPanel");
+$("printBalances").onclick=()=>printAdminSection("balancesPanel");
+
+function clearDocumentForm(){
+ $("documentForm").reset();$("documentId").value="";$("documentFile").value="";
+ $("saveDocumentButton").textContent="Save Member Document";
+}
+$("cancelDocumentEdit").onclick=clearDocumentForm;
 $("documentForm").onsubmit=async e=>{
- e.preventDefault();try{const row={member_id:$("documentMember").value,document_name:$("documentName").value.trim(),google_drive_url:$("documentUrl").value.trim(),description:$("documentDescription").value.trim()};
- if(!/^https:\/\/(drive\.google\.com|docs\.google\.com)\//i.test(row.google_drive_url))throw new Error("Enter a valid Google Drive or Google Docs HTTPS link.");
- const id=$("documentId").value;const q=id?db.from("member_documents").update(row).eq("id",id):db.from("member_documents").insert(row);const {error}=await q;if(error)throw error;
- $("documentForm").reset();$("documentId").value="";message("adminMessage","Document link saved.","success");await renderAdminDocs();
- }catch(err){message("adminMessage",err.message,"error");}
+ e.preventDefault();
+ const button=$("saveDocumentButton");button.disabled=true;
+ try{
+  const member_id=$("documentMember").value;
+  const document_name=$("documentName").value.trim();
+  const description=$("documentDescription").value.trim();
+  const google_drive_url=$("documentUrl").value.trim();
+  const file=$("documentFile").files?.[0]||null;
+  const existingId=$("documentId").value;
+  if(!member_id)throw new Error("Select a member.");
+  if(!document_name)throw new Error("Enter a document name.");
+  if(!file&&!google_drive_url&&!existingId)throw new Error("Choose a file or enter a Google Drive link.");
+  if(google_drive_url&&!/^https:\/\/(drive\.google\.com|docs\.google\.com)\//i.test(google_drive_url))throw new Error("Enter a valid Google Drive or Google Docs HTTPS link.");
+  if(file){
+   const allowed=/\.(pdf|doc|docx|xls|xlsx|jpg|jpeg|png|webp)$/i.test(file.name);
+   if(!allowed)throw new Error("Unsupported file type. Use PDF, Word, Excel or image files.");
+   if(file.size>20*1024*1024)throw new Error("The selected file exceeds the 20 MB limit.");
+  }
+  const row={member_id,document_name,description,google_drive_url:google_drive_url||null};
+  let docId=existingId;
+  let oldPath=null;
+  if(existingId){
+   const {data:old,error:oldErr}=await db.from("member_documents").select("storage_path").eq("id",existingId).single();
+   if(oldErr)throw oldErr;oldPath=old.storage_path;
+   const {error}=await db.from("member_documents").update(row).eq("id",existingId);
+   if(error)throw error;
+  }else{
+   const {data,error}=await db.from("member_documents").insert({...row,storage_path:null}).select("id").single();
+   if(error)throw error;docId=data.id;
+  }
+  if(file){
+   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   const storagePath=`${member_id}/${docId}/${Date.now()}-${safeName}`;
+   const {error:upErr}=await db.storage.from("member-documents").upload(storagePath,file,{upsert:false,contentType:file.type||"application/octet-stream"});
+   if(upErr)throw upErr;
+   const {error:saveErr}=await db.from("member_documents").update({storage_path:storagePath}).eq("id",docId);
+   if(saveErr){await db.storage.from("member-documents").remove([storagePath]);throw saveErr;}
+   if(oldPath&&oldPath!==storagePath)await db.storage.from("member-documents").remove([oldPath]);
+  }
+  clearDocumentForm();
+  message("adminMessage","Member document saved successfully.","success");
+  await renderAdminDocs();
+ }catch(err){message("adminMessage","Could not save document: "+(err.message||err),"error");}
+ finally{button.disabled=false;}
 };
 async function renderAdminDocs(){
- const el=$("adminDocumentsList");try{const {data,error}=await db.from("member_documents").select("id,member_id,document_name,description,google_drive_url,profiles(full_name,email)").order("created_at",{ascending:false});if(error)throw error;
- el.innerHTML=data.map(d=>`<div class="document-item"><strong>${esc(d.document_name)}</strong> — ${esc(d.profiles?.full_name||d.profiles?.email||"Member")}<p>${esc(d.description||"")}</p><a href="${esc(d.google_drive_url)}" target="_blank" rel="noopener noreferrer">Open link</a> <button class="secondary small" data-edit-doc="${d.id}">Edit</button> <button class="danger small" data-del-doc="${d.id}">Remove</button></div>`).join("")||"<p class='muted'>No documents assigned.</p>";
- el.querySelectorAll("[data-edit-doc]").forEach(b=>b.onclick=()=>editDoc(b.dataset.editDoc));el.querySelectorAll("[data-del-doc]").forEach(b=>b.onclick=()=>deleteDoc(b.dataset.delDoc));
+ const el=$("adminDocumentsList");
+ try{
+  const {data,error}=await db.from("member_documents").select("id,member_id,document_name,description,google_drive_url,storage_path,profiles(full_name,email)").order("created_at",{ascending:false});
+  if(error)throw error;
+  const cards=[];
+  for(const d of (data||[])){
+   let fileUrl="";
+   if(d.storage_path){
+    const {data:signed}=await db.storage.from("member-documents").createSignedUrl(d.storage_path,3600);
+    if(signed?.signedUrl)fileUrl=signed.signedUrl;
+   }
+   const links=[];
+   if(fileUrl)links.push(`<a href="${esc(fileUrl)}" target="_blank" rel="noopener noreferrer">View uploaded file</a>`);
+   if(d.google_drive_url)links.push(`<a href="${esc(d.google_drive_url)}" target="_blank" rel="noopener noreferrer">Open Google Drive</a>`);
+   cards.push(`<div class="document-item"><strong>${esc(d.document_name)}</strong> — ${esc(d.profiles?.full_name||d.profiles?.email||"Member")}<p>${esc(d.description||"")}</p>${links.join(" · ")||"<span class='muted'>No file link</span>"}<div class="inline-actions"><button class="secondary small" data-edit-doc="${d.id}">Edit</button><button class="danger small" data-del-doc="${d.id}">Remove</button></div></div>`);
+  }
+  el.innerHTML=cards.join("")||"<p class='muted'>No documents assigned.</p>";
+  el.querySelectorAll("[data-edit-doc]").forEach(b=>b.onclick=()=>editDoc(b.dataset.editDoc));
+  el.querySelectorAll("[data-del-doc]").forEach(b=>b.onclick=()=>deleteDoc(b.dataset.delDoc));
  }catch(e){el.textContent="Could not load documents: "+e.message;}
 }
-async function editDoc(id){const {data,error}=await db.from("member_documents").select("*").eq("id",id).single();if(error){message("adminMessage",error.message,"error");return;}
- $("documentId").value=data.id;$("documentMember").value=data.member_id;$("documentName").value=data.document_name;$("documentUrl").value=data.google_drive_url;$("documentDescription").value=data.description||"";$("documentForm").scrollIntoView({behavior:"smooth"});}
-async function deleteDoc(id){if(!confirm("Remove this document assignment?"))return;const {error}=await db.from("member_documents").delete().eq("id",id);if(error)message("adminMessage",error.message,"error");else{message("adminMessage","Document removed.","success");await renderAdminDocs();}}
+async function editDoc(id){
+ const {data,error}=await db.from("member_documents").select("*").eq("id",id).single();
+ if(error){message("adminMessage",error.message,"error");return;}
+ $("documentId").value=data.id;$("documentMember").value=data.member_id;$("documentName").value=data.document_name;
+ $("documentUrl").value=data.google_drive_url||"";$("documentDescription").value=data.description||"";
+ $("documentFile").value="";$("saveDocumentButton").textContent="Update Member Document";
+ $("documentForm").scrollIntoView({behavior:"smooth"});
+}
+async function deleteDoc(id){
+ if(!confirm("Remove this document assignment and its uploaded file?"))return;
+ try{
+  const {data,error:readErr}=await db.from("member_documents").select("storage_path").eq("id",id).single();
+  if(readErr)throw readErr;
+  const {error}=await db.from("member_documents").delete().eq("id",id);if(error)throw error;
+  if(data.storage_path)await db.storage.from("member-documents").remove([data.storage_path]);
+  message("adminMessage","Document and uploaded file removed.","success");await renderAdminDocs();
+ }catch(e){message("adminMessage",e.message||"Could not remove document.","error");}
+}
 $("balanceForm").onsubmit=async e=>{
  e.preventDefault();try{const row={member_id:$("balanceMember").value,balance_due:Number($("balanceAmount").value),description:$("balanceDescription").value.trim()};if(!Number.isFinite(row.balance_due)||row.balance_due<0)throw new Error("Enter a valid balance.");
  const {error}=await db.from("membership_accounts").upsert(row,{onConflict:"member_id"});if(error)throw error;$("balanceForm").reset();message("adminMessage","Membership balance saved.","success");await renderAdminBalances();
  }catch(err){message("adminMessage",err.message,"error");}
+};
+$("clearBalanceForm").onclick=()=>$("balanceForm").reset();
+$("deleteBalanceButton").onclick=async()=>{
+ const memberId=$("balanceMember").value;
+ if(!memberId){message("adminMessage","Select a member whose balance record you want to delete.","error");return;}
+ if(!confirm("Delete the saved membership balance for this member?"))return;
+ try{const {error}=await db.from("membership_accounts").delete().eq("member_id",memberId);if(error)throw error;
+ $("balanceForm").reset();message("adminMessage","Membership balance record deleted.","success");await renderAdminBalances();}
+ catch(err){message("adminMessage","Could not delete balance: "+err.message,"error");}
 };
 async function renderAdminBalances(){
  const el=$("adminBalancesList");try{const {data,error}=await db.from("membership_accounts").select("member_id,balance_due,description,profiles(full_name,email)").order("updated_at",{ascending:false});if(error)throw error;
@@ -354,6 +516,7 @@ async function changePassword(prefix,messageId,buttonId){
   $(prefix+"PasswordForm").reset();message(messageId,"Your password has been changed successfully.","success");
  }catch(err){message(messageId,err.message||"Password change failed.","error");}finally{b.disabled=false;b.textContent="Change Password";}
 }
+$("clearAdminPasswordForm").onclick=()=>$("adminPasswordForm").reset();
 $("adminPasswordForm").onsubmit=async e=>{e.preventDefault();await changePassword("admin","adminPasswordMessage","adminChangePasswordButton");};
 
 $("passwordForm").onsubmit=async e=>{
