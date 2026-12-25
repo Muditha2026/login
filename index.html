@@ -143,11 +143,11 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
   <div class="tablewrap"><table><thead><tr><th>Member name / email</th><th>Telephone</th><th>Status</th><th>Action</th></tr></thead><tbody id="memberRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
  </section>
  <section id="directoryPanel" class="admin-section hidden">
-  <p class="notice">Remove deletes the portal profile only. Permanent deletion of the Supabase Auth account requires a protected server-side Edge Function.</p>
-  <h2>Member Directory & Membership Number Allocation</h2><p>Only the administrator assigns membership numbers. Enter the number manually (for example M001, M002, M003) and press Save. Numbers are not automatically assigned to new registrations.</p>
+  <p class="notice">The administrator can remove any member profile from this directory. This deletes the profile and its related portal records only where database policies/cascades permit; the Supabase Auth login account is not deleted. Permanent Auth deletion requires a protected server-side Edge Function.</p>
+  <h2>Member Directory & Membership Number Allocation</h2><p>Only the administrator assigns and edits membership numbers. Enter a number (for example M001, M002, M003) and select Save / Update Number. The directory displays each member’s name, email, telephone number, status and membership number. Use Search to find a member or Remove Member to delete a portal profile.</p>
   <div class="field"><label for="memberSearch">Search members by name, email, status or membership number</label><input id="memberSearch" type="search" placeholder="Type a name, email or membership number..."></div>
   <div class="inline-actions"><button type="button" id="clearMemberSearch" class="secondary small">Clear Search</button><button type="button" id="printDirectory" class="secondary small">Print Member Directory</button></div>
-  <div class="tablewrap"><table><thead><tr><th>Photo</th><th>Member</th><th>Status</th><th>Membership number</th><th>Action</th></tr></thead><tbody id="directoryRows"></tbody></table></div>
+  <div class="tablewrap"><table><thead><tr><th>Photo</th><th>Member name</th><th>Email</th><th>Telephone</th><th>Status</th><th>Membership number</th><th>Action</th></tr></thead><tbody id="directoryRows"></tbody></table></div>
   <div class="panel" style="margin-top:18px"><h3>Upload / Replace Member Photograph</h3>
    <form id="adminPhotoForm" class="feature-form">
     <div class="field"><label for="adminPhotoMember">Select member</label><select id="adminPhotoMember" required></select></div>
@@ -276,7 +276,7 @@ async function renderDirectory(){
  const body=$("directoryRows");body.innerHTML="";
  for(const m of adminMembersCache){let img="<span class='muted'>No photo</span>";
  if(m.photo_path){const {data}=await db.storage.from(PHOTO_BUCKET).createSignedUrl(m.photo_path,3600);if(data?.signedUrl)img=`<img class="photo-cell" src="${data.signedUrl}" alt="Member photograph">`;}
- const tr=document.createElement("tr");tr.innerHTML=`<td>${img}</td><td><strong>${esc(m.full_name||"Member")}</strong><br><span class="muted">${esc(m.email)}</span></td><td>${esc(m.status)}</td><td><input id="memberno-${m.id}" value="${esc(m.membership_no||"")}" placeholder="Enter M001" aria-label="Membership number"></td><td><div class="inline-actions"><button type="button" class="small" data-save-no="${m.id}">Save Number</button><button type="button" class="secondary small" data-delete-no="${m.id}">Remove Number</button>${m.status!=="approved"?`<button type="button" class="danger small" data-remove-profile="${m.id}">Delete Pending Profile</button>`:""}</div></td>`;body.append(tr);}
+ const tr=document.createElement("tr");tr.innerHTML=`<td>${img}</td><td><strong>${esc(m.full_name||"Member")}</strong></td><td>${esc(m.email||"—")}</td><td>${esc(m.phone||"—")}</td><td>${esc(m.status)}</td><td><input id="memberno-${m.id}" value="${esc(m.membership_no||"")}" placeholder="Enter M001" aria-label="Membership number for ${esc(m.full_name||m.email)}"></td><td><div class="inline-actions"><button type="button" class="small" data-save-no="${m.id}">Save / Update Number</button><button type="button" class="secondary small" data-delete-no="${m.id}">Remove Number</button><button type="button" class="danger small" data-remove-profile="${m.id}">Remove Member</button></div></td>`;body.append(tr);}
  body.querySelectorAll("[data-save-no]").forEach(b=>b.onclick=()=>saveNo(b.dataset.saveNo));
  body.querySelectorAll("[data-delete-no]").forEach(b=>b.onclick=()=>deleteNo(b.dataset.deleteNo));
  body.querySelectorAll("[data-remove-profile]").forEach(b=>b.onclick=()=>removeProfile(b.dataset.removeProfile));
@@ -320,10 +320,15 @@ async function deleteNo(id){
  }catch(e){message("adminMessage",e.message||"Could not remove membership number.","error");}
 }
 async function removeProfile(id){
- const m=adminMembersCache.find(x=>x.id===id);if(!m||m.status==="approved")return;
- if(!confirm(`Remove ${m.full_name||m.email} from the portal profile list? The Auth account itself will not be deleted.`))return;
- try{const {error}=await db.from("profiles").delete().eq("id",id);if(error)throw error;message("adminMessage","Portal profile removed. The Supabase Auth identity still exists; permanent deletion needs a secure server-side function.","success");await loadMembers();await refreshAdminData();}
- catch(e){message("adminMessage",e.message,"error");}
+ const m=adminMembersCache.find(x=>x.id===id);if(!m)return;
+ if(!confirm(`Remove ${m.full_name||m.email} (${m.email||"no email"}) from the member portal? This deletes the profile record only. The Supabase Auth login account will remain and may need separate secure deletion.`))return;
+ try{
+  const {data,error}=await db.from("profiles").delete().eq("id",id).select("id").maybeSingle();
+  if(error)throw error;
+  if(!data)throw new Error("No profile was deleted. Check the administrator DELETE policy in Supabase.");
+  message("adminMessage","Member profile removed from the portal. The Supabase Auth login account remains.","success");
+  await loadMembers();await refreshAdminData();
+ }catch(e){message("adminMessage",e.message||"Could not remove member profile.","error");}
 }
 // Administrator photo upload: saves the selected member photograph in private Supabase Storage.
 $("adminPhotoForm").onsubmit=async e=>{
@@ -425,8 +430,8 @@ async function renderAdminDocs(){
     if(signed?.signedUrl)fileUrl=signed.signedUrl;
    }
    const links=[];
-   if(fileUrl)links.push(`<a href="${esc(fileUrl)}" target="_blank" rel="noopener noreferrer">View uploaded file</a>`);
-   if(d.google_drive_url)links.push(`<a href="${esc(d.google_drive_url)}" target="_blank" rel="noopener noreferrer">Open Google Drive</a>`);
+   if(fileUrl){const storedName=(d.storage_path||"").split("/").pop()||"Uploaded file";links.push(`<span>Saved file: <strong>${esc(storedName)}</strong></span> <a href="${esc(fileUrl)}" target="_blank" rel="noopener noreferrer">View / download</a>`);}
+   if(d.google_drive_url){let driveLabel="Google Drive";try{driveLabel=new URL(d.google_drive_url).hostname+new URL(d.google_drive_url).pathname;}catch{}links.push(`<span>Drive reference: ${esc(driveLabel)}</span> <a href="${esc(d.google_drive_url)}" target="_blank" rel="noopener noreferrer">Open link</a>`);}
    cards.push(`<div class="document-item"><strong>${esc(d.document_name)}</strong> — ${esc(d.profiles?.full_name||d.profiles?.email||"Member")}<p>${esc(d.description||"")}</p>${links.join(" · ")||"<span class='muted'>No file link</span>"}<div class="inline-actions"><button class="secondary small" data-edit-doc="${d.id}">Edit</button><button class="danger small" data-del-doc="${d.id}">Remove</button></div></div>`);
   }
   el.innerHTML=cards.join("")||"<p class='muted'>No documents assigned.</p>";
