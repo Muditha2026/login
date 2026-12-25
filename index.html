@@ -54,6 +54,10 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
  input,select{border:0!important;color:#000!important}
  .notice{display:none!important}
 }
+
+.member-topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:8px 0 18px;border-bottom:1px solid var(--line)}.member-brand{display:flex;align-items:center;gap:11px}.member-brand-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#087e8b,#102b50);color:#fff;font-weight:900;font-size:20px}.member-brand strong,.member-brand small{display:block}.member-brand strong{letter-spacing:.7px;color:#102b50}.member-brand small{font-size:12px;color:var(--muted);margin-top:3px}.member-top-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.member-top-actions button{padding:10px 15px}.member-welcome{display:flex;align-items:center;justify-content:space-between;padding:20px 2px 4px}.member-welcome h1{margin:5px 0;font-size:29px}.member-welcome p{margin:4px 0}.welcome-mark{font-size:42px;color:#0b8791;opacity:.65;padding:10px 24px}.member-hero{margin:16px 0 20px;min-height:170px}.member-hero img{height:210px}.member-tabs{display:flex;gap:8px;flex-wrap:wrap;padding:10px;background:#f1f6fa;border:1px solid var(--line);border-radius:14px;margin:18px 0;position:sticky;top:8px;z-index:10}.member-tabs button{background:transparent;color:#31516b;padding:11px 14px;border-radius:9px}.member-tabs button.active{background:linear-gradient(120deg,#087e8b,#102b50);color:#fff;box-shadow:0 4px 12px #102b5020}.member-panel{padding:22px;border:1px solid var(--line);border-radius:16px;background:#fff;min-height:210px}.member-panel h2{margin:3px 0 7px}.section-heading{margin-bottom:18px}.section-heading p{margin:4px 0}.profile-photo-area{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:130px}.profile-photo-area label{font-size:12px;color:var(--teal);cursor:pointer}.profile-photo-area input{max-width:170px;font-size:11px;padding:6px}.member-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}.member-shortcuts button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:6px;padding:18px;background:#f7fbfd;border:1px solid var(--line);color:#183b59;min-height:125px}.member-shortcuts button:hover{border-color:#83cbd0;background:#eef9fa}.member-shortcuts button span{font-size:24px;color:var(--teal)}.member-shortcuts button small{font-weight:400;color:var(--muted)}.empty-state{padding:22px;background:#f7fafc;border:1px dashed #cbd5e1;border-radius:12px;color:var(--muted)}.password-grid{max-width:620px}.password-grid button{margin-top:6px}
+@media(max-width:650px){.member-welcome h1{font-size:24px}.member-tabs{position:static}.member-tabs button{flex:1 1 42%;font-size:12px;padding:10px 8px}.member-panel{padding:16px}.profile-strip{align-items:flex-start}.member-top-actions{width:100%;justify-content:space-between}}
+
 </style>
 </head>
 <body>
@@ -102,31 +106,51 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
 </section>
 
 <section id="memberView" class="card hidden">
- <div class="eyebrow">PRIVATE MEMBER AREA · AUTHENTICATED ACCESS</div><div class="row"><div><h1 id="memberWelcome">Welcome</h1><p>Your account is approved. Welcome to the Member Area.</p></div><span class="pill approved">Approved member</span></div>
- <div class="profile-strip"><div><img id="memberPhoto" class="member-photo hidden" alt="Your profile photograph"><div class="avatar" id="memberAvatar">M</div><label for="memberPhotoInput">Upload / change photo</label><input id="memberPhotoInput" type="file" accept="image/*"></div><div class="profile-meta"><div class="meta-box"><strong>Member name</strong><span id="displayMemberName">—</span></div><div class="meta-box"><strong>Email address</strong><span id="displayMemberEmail">—</span></div><div class="meta-box"><strong>Membership number</strong><span id="displayMembershipNo">Not yet allocated</span></div><div class="meta-box"><strong>Login time</strong><span id="displayLoginTime">—</span></div></div></div>
- <div class="top-actions"><button type="button" id="backToAdmin" class="secondary hidden">← Back to Admin Dashboard</button><a class="main-link" href="https://github.muditha.io" style="padding:12px 17px;border-radius:10px;font-weight:800">← Exit to Main Website</a><button type="button" id="memberLogout" class="danger">Logout</button></div>
- <div id="sessionNotice" class="notice" role="status">For security, you will be logged out after 15 minutes of inactivity.</div>
+ <div class="member-topbar">
+  <div class="member-brand"><span class="member-brand-icon">M</span><div><strong>MEMBER LOUNGE</strong><small>Private member portal</small></div></div>
+  <div class="member-top-actions"><span class="pill approved">Approved member</span><button type="button" id="backToAdmin" class="secondary hidden">← Admin Dashboard</button><button type="button" id="memberLogout" class="danger">Logout ↗</button></div>
+ </div>
+ <div class="member-welcome"><div><div class="eyebrow">PRIVATE MEMBER AREA</div><h1 id="memberWelcome">Welcome</h1><p>Your personal space for member services, documents and announcements.</p></div><div class="welcome-mark">✦</div></div>
  <div class="member-hero">
   <img src="https://www.portcitycolombo.gov.lk/_next/image?q=75&url=%2F_next%2Fstatic%2Fmedia%2Fnewcover.a99dce4c.png&w=3840" alt="Port City Colombo waterfront skyline">
   <div class="member-hero-caption"><h2>Colombo Port City</h2><p>Welcome to your private member space.</p></div>
  </div>
- <div class="grid">
-  <div class="tile"><h3>My Profile</h3><p>Your registered details.</p><div id="memberProfile" class="muted"></div></div>
-  <div class="tile"><h3>My Documents</h3><p>Documents assigned privately to your membership.</p><div id="myDocuments">Loading…</div></div>
-  <div class="tile"><h3>Forms & Surveys</h3><p>Member-only forms and surveys.</p><span class="muted">Add your Google Form links here.</span></div>
-  <div class="tile" style="grid-column:1/-1"><h3>Common Announcements & Advertisements</h3><p>Notices, advertisements, posters and photographs published by the administrator for all approved members.</p><div id="memberAnnouncements">Loading announcements…</div></div><div class="tile"><h3>Membership Account</h3><p>Outstanding membership payment.</p><div id="memberBalance">Loading…</div></div>
+ <div class="member-tabs" role="tablist" aria-label="Member area sections">
+  <button type="button" class="active" data-member-tab="memberOverviewPanel">Overview</button>
+  <button type="button" data-member-tab="memberProfilePanel">My Profile</button>
+  <button type="button" data-member-tab="memberDocumentsPanel">My Documents</button>
+  <button type="button" data-member-tab="memberAnnouncementsPanel">Announcements</button>
+  <button type="button" data-member-tab="memberBalancePanel">Membership Account</button>
+  <button type="button" data-member-tab="memberFormsPanel">Forms & Surveys</button>
+  <button type="button" data-member-tab="memberPasswordPanel">Password & Security</button>
  </div>
- <div class="panel">
-  <h2>Change Password</h2>
-  <p>Enter your current password, then enter and confirm your new password.</p>
+ <div id="sessionNotice" class="notice" role="status">For security, you will be logged out after 15 minutes of inactivity.</div>
+ <section id="memberOverviewPanel" class="member-panel">
+  <h2>Welcome to your Member Area</h2><p class="muted">Quick access to your member services.</p>
+  <div class="member-shortcuts">
+   <button type="button" data-member-jump="memberDocumentsPanel"><span>▤</span><strong>My Documents</strong><small>View and download files</small></button>
+   <button type="button" data-member-jump="memberAnnouncementsPanel"><span>◉</span><strong>Announcements</strong><small>Notices and advertisements</small></button>
+   <button type="button" data-member-jump="memberBalancePanel"><span>▧</span><strong>Membership Account</strong><small>Check outstanding balance</small></button>
+   <button type="button" data-member-jump="memberProfilePanel"><span>◎</span><strong>My Profile</strong><small>Personal information</small></button>
+  </div>
+ </section>
+ <section id="memberProfilePanel" class="member-panel hidden">
+  <div class="section-heading"><div><div class="eyebrow">PERSONAL INFORMATION</div><h2>My Profile</h2><p>View your registered details and update your profile photograph.</p></div></div>
+  <div class="profile-strip"><div class="profile-photo-area"><img id="memberPhoto" class="member-photo hidden" alt="Your profile photograph"><div class="avatar" id="memberAvatar">M</div><label for="memberPhotoInput">Upload / change photo</label><input id="memberPhotoInput" type="file" accept="image/*"></div><div class="profile-meta"><div class="meta-box"><strong>Member name</strong><span id="displayMemberName">—</span></div><div class="meta-box"><strong>Email address</strong><span id="displayMemberEmail">—</span></div><div class="meta-box"><strong>Membership number</strong><span id="displayMembershipNo">Not yet allocated</span></div><div class="meta-box"><strong>Login time</strong><span id="displayLoginTime">—</span></div><div class="meta-box"><strong>Contact details</strong><span id="memberProfile">—</span></div></div></div>
+ </section>
+ <section id="memberDocumentsPanel" class="member-panel hidden"><div class="section-heading"><div class="eyebrow">PRIVATE FILES</div><h2>My Documents</h2><p>Documents assigned privately to your membership. Select a file to view or download it.</p></div><div id="myDocuments">Loading…</div></section>
+ <section id="memberAnnouncementsPanel" class="member-panel hidden"><div class="section-heading"><div class="eyebrow">MEMBER NOTICES</div><h2>Common Announcements & Advertisements</h2><p>Notices, advertisements, posters and photographs published by the administrator for all approved members.</p></div><div id="memberAnnouncements">Loading announcements…</div></section>
+ <section id="memberBalancePanel" class="member-panel hidden"><div class="section-heading"><div class="eyebrow">MEMBERSHIP ACCOUNT</div><h2>Membership Account</h2><p>Review your outstanding membership payment.</p></div><div id="memberBalance">Loading…</div></section>
+ <section id="memberFormsPanel" class="member-panel hidden"><div class="section-heading"><div class="eyebrow">MEMBER SERVICES</div><h2>Forms & Surveys</h2><p>Member-only forms and surveys.</p></div><div class="empty-state">Forms and surveys will be published here by the administrator.</div></section>
+ <section id="memberPasswordPanel" class="member-panel hidden"><div class="section-heading"><div class="eyebrow">ACCOUNT SECURITY</div><h2>Change Password</h2><p>Update your password regularly to keep your account secure.</p></div>
   <div id="passwordMessage" class="notice hidden" role="status"></div>
-  <form id="passwordForm">
+  <form id="passwordForm" class="password-grid">
    <div class="field"><label for="currentPassword">Current password</label><input id="currentPassword" type="password" autocomplete="current-password" required></div>
    <div class="field"><label for="newPassword">New password (minimum 8 characters)</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required></div>
    <div class="field"><label for="confirmNewPassword">Re-enter new password</label><input id="confirmNewPassword" type="password" minlength="8" autocomplete="new-password" required></div>
    <button type="submit" id="changePasswordButton">Change Password</button>
   </form>
- </div>
+ </section>
 </section>
 
 <section id="adminView" class="card hidden">
@@ -218,7 +242,7 @@ const $=id=>document.getElementById(id);
 function message(id,text,type="info"){const el=$(id);el.textContent=text;el.className="notice"+(type==="error"?" error":type==="success"?" success":"");}
 function configured(){return SUPABASE_URL.startsWith("https://")&&!SUPABASE_URL.includes("YOUR_")&&!SUPABASE_ANON_KEY.includes("YOUR_");}
 function showAuth(mode){activeMode=mode;$("authView").classList.remove("hidden");$("resetView").classList.add("hidden");$("memberView").classList.add("hidden");$("adminView").classList.add("hidden");$("message").classList.add("hidden");$("loginForm").classList.toggle("hidden",mode!=="login");$("registerForm").classList.toggle("hidden",mode!=="register");$("authTitle").textContent=mode==="login"?"Member Login":"Member Registration";$("authIntro").textContent=mode==="login"?"Sign in to enter the private Member Area. Only administrator-approved members can enter.":"Register with your details. The administrator must approve your account before access."; $("switchAuth").textContent=mode==="login"?"Create an account":"Already registered? Login";$("forgotPassword").classList.toggle("hidden",mode!=="login");}
-function showDashboard(which){$("authView").classList.add("hidden");$("memberView").classList.toggle("hidden",which!=="member");$("adminView").classList.toggle("hidden",which!=="admin");$("navLogin").classList.add("hidden");$("navRegister").classList.add("hidden");$("memberLoungeMenu").classList.remove("hidden");$("adminMenuGroup").classList.toggle("hidden",currentRole!=="admin");$("backToAdmin").classList.toggle("hidden",!(currentRole==="admin"&&which==="member"));$("memberLoungeDropdown").classList.add("hidden");$("memberAreaSubmenu").classList.add("hidden");}
+function showDashboard(which){if(which==="member"){document.querySelectorAll("[data-member-tab]").forEach(b=>b.classList.toggle("active",b.dataset.memberTab==="memberOverviewPanel"));["memberOverviewPanel","memberProfilePanel","memberDocumentsPanel","memberAnnouncementsPanel","memberBalancePanel","memberFormsPanel","memberPasswordPanel"].forEach((id,i)=>$(id)?.classList.toggle("hidden",i!==0));}$("authView").classList.add("hidden");$("memberView").classList.toggle("hidden",which!=="member");$("adminView").classList.toggle("hidden",which!=="admin");$("navLogin").classList.add("hidden");$("navRegister").classList.add("hidden");$("memberLoungeMenu").classList.remove("hidden");$("adminMenuGroup").classList.toggle("hidden",currentRole!=="admin");$("backToAdmin").classList.toggle("hidden",!(currentRole==="admin"&&which==="member"));$("memberLoungeDropdown").classList.add("hidden");$("memberAreaSubmenu").classList.add("hidden");}
 function startInactivityTimer(){clearTimeout(sessionTimer);sessionTimer=setTimeout(async()=>{await signOut();message("message","Your session was automatically logged out after 15 minutes of inactivity. Please log in again.","error");},INACTIVITY_LIMIT);}
 function recordActivity(){if(db&&!$("authView").classList.contains("hidden"))return;if(db&&document.querySelector("#memberLoungeMenu")&&!$("memberLoungeMenu").classList.contains("hidden"))startInactivityTimer();}
 ["click","keydown","mousemove","touchstart","scroll"].forEach(evt=>document.addEventListener(evt,recordActivity,{passive:true}));
@@ -534,6 +558,9 @@ async function renderAdminBalances(){
 }
 async function editBalance(id){const {data,error}=await db.from("membership_accounts").select("*").eq("member_id",id).single();if(error){message("adminMessage",error.message,"error");return;}
  $("balanceMember").value=data.member_id;$("balanceAmount").value=data.balance_due;$("balanceDescription").value=data.description||"";$("balanceForm").scrollIntoView({behavior:"smooth"});}
+function openMemberPanel(panel){const allowed=["memberOverviewPanel","memberProfilePanel","memberDocumentsPanel","memberAnnouncementsPanel","memberBalancePanel","memberFormsPanel","memberPasswordPanel"];if(!allowed.includes(panel))return;allowed.forEach(id=>$(id)?.classList.toggle("hidden",id!==panel));document.querySelectorAll("[data-member-tab]").forEach(b=>b.classList.toggle("active",b.dataset.memberTab===panel));if(panel!=="memberOverviewPanel")$(panel).scrollIntoView({behavior:"smooth",block:"start"});}
+document.querySelectorAll("[data-member-tab]").forEach(b=>b.addEventListener("click",()=>openMemberPanel(b.dataset.memberTab)));
+document.querySelectorAll("[data-member-jump]").forEach(b=>b.addEventListener("click",()=>openMemberPanel(b.dataset.memberJump)));
 document.querySelectorAll("[data-admin-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-admin-tab]").forEach(x=>x.classList.toggle("active",x===b));["approvalPanel","directoryPanel","documentsPanel","balancesPanel","announcementsPanel"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.adminTab));}));
 function openAdminPanel(panel){if(currentRole!=="admin"){message("message","Administrator access only.","error");return;}showDashboard("admin");document.querySelector(`[data-admin-tab="${panel}"]`).click();refreshAdminData().catch(e=>message("adminMessage",e.message,"error"));}
 $("navAdminDashboard").onclick=e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");openAdminPanel("approvalPanel");};
