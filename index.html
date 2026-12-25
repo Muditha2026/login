@@ -36,7 +36,7 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
 .member-photo{width:104px;height:104px;object-fit:cover;border-radius:50%;border:3px solid white;box-shadow:0 3px 14px #102b5020}
 .photo-cell{width:58px;height:58px;object-fit:cover;border-radius:50%}.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
 .admin-tabs button{background:#e8f1f5;color:#14566b}.admin-tabs button.active{background:var(--teal);color:#fff}
-.document-item{padding:13px;border:1px solid var(--line);border-radius:10px;margin:10px 0;background:#fff}
+.document-item{padding:13px;border:1px solid var(--line);border-radius:10px;margin:10px 0;background:#fff}.announcement-card{padding:16px;border:1px solid var(--line);border-radius:14px;margin:12px 0;background:#fff}.announcement-image{display:block;max-width:100%;max-height:280px;object-fit:contain;border-radius:10px;margin:10px 0;cursor:zoom-in}.doc-thumb{width:110px;height:90px;object-fit:cover;border-radius:8px;cursor:zoom-in;border:1px solid var(--line)}.image-lightbox{position:fixed;inset:0;background:#071426eF;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px}.image-lightbox img{max-width:94vw;max-height:88vh;object-fit:contain;background:#fff;border-radius:8px}.image-lightbox button{position:absolute;top:18px;right:18px;background:#fff;color:#102b50}.announcement-meta{font-size:12px;color:#748198;margin-top:8px}
 .balance-amount{font-size:27px;font-weight:800;color:#b8324a}.inline-actions{display:flex;gap:7px;flex-wrap:wrap}
 
 @media print{
@@ -63,6 +63,7 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
 <a href="#" id="navAdminDirectory">Member Directory & Numbers</a>
 <a href="#" id="navAdminDocuments">Manage Member Documents</a>
 <a href="#" id="navAdminBalances">Membership Balance Management</a>
+<a href="#" id="navAdminAnnouncements">Common Announcements</a>
 </div></div></div></nav></header>
 <main>
 <section id="authView" class="card narrow">
@@ -113,7 +114,7 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
   <div class="tile"><h3>My Profile</h3><p>Your registered details.</p><div id="memberProfile" class="muted"></div></div>
   <div class="tile"><h3>My Documents</h3><p>Documents assigned privately to your membership.</p><div id="myDocuments">Loading…</div></div>
   <div class="tile"><h3>Forms & Surveys</h3><p>Member-only forms and surveys.</p><span class="muted">Add your Google Form links here.</span></div>
-  <div class="tile"><h3>Announcements</h3><p>Updates and notices for members.</p><span class="muted">Member announcements will appear here.</span></div><div class="tile"><h3>Membership Account</h3><p>Outstanding membership payment.</p><div id="memberBalance">Loading…</div></div>
+  <div class="tile" style="grid-column:1/-1"><h3>Common Announcements & Advertisements</h3><p>Notices, advertisements, posters and photographs published by the administrator for all approved members.</p><div id="memberAnnouncements">Loading announcements…</div></div><div class="tile"><h3>Membership Account</h3><p>Outstanding membership payment.</p><div id="memberBalance">Loading…</div></div>
  </div>
  <div class="panel">
   <h2>Change Password</h2>
@@ -137,10 +138,11 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
   <button type="button" data-admin-tab="directoryPanel">Member Directory & Numbers</button>
   <button type="button" data-admin-tab="documentsPanel">Manage Member Documents</button>
   <button type="button" data-admin-tab="balancesPanel">Membership Balances</button>
+  <button type="button" data-admin-tab="announcementsPanel">Common Announcements</button>
  </div>
  <section id="approvalPanel" class="admin-section">
   <div class="row"><strong>Member registrations</strong><div class="inline-actions"><button id="refreshMembers" class="secondary small">Refresh list</button><button type="button" id="printApprovals" class="secondary small">Print</button></div></div>
-  <div class="tablewrap"><table><thead><tr><th>Member name / email</th><th>Telephone</th><th>Status</th><th>Action</th></tr></thead><tbody id="memberRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
+  <div class="tablewrap"><table><thead><tr><th>Member name / email</th><th>Membership number</th><th>Telephone</th><th>Status</th><th>Action</th></tr></thead><tbody id="memberRows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
  </section>
  <section id="directoryPanel" class="admin-section hidden">
   <p class="notice">The administrator can remove any member profile from this directory. This deletes the profile and its related portal records only where database policies/cascades permit; the Supabase Auth login account is not deleted. Permanent Auth deletion requires a protected server-side Edge Function.</p>
@@ -167,6 +169,18 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
    <div class="field"><button type="submit" id="saveDocumentButton">Save Member Document</button><button type="button" class="secondary" id="cancelDocumentEdit">Clear Form</button><button type="button" class="secondary" id="printDocuments">Print Documents</button></div>
   </form><p class="muted">Maximum file size: 20 MB. At least one source is required: a computer file or a Google Drive link.</p>
   <div id="adminDocumentsList"></div>
+ </section>
+
+ <section id="announcementsPanel" class="admin-section hidden">
+  <h2>Publish Common Announcements & Advertisements</h2>
+  <p>Publish a notice, advertisement, poster or photograph. All approved members can view it. Members can open images in a larger view and download the original file.</p>
+  <form id="announcementForm" class="feature-form">
+   <div class="field"><label for="announcementTitle">Title</label><input id="announcementTitle" maxlength="160" required placeholder="e.g. Annual General Meeting"></div>
+   <div class="field"><label for="announcementBody">Message / Description</label><input id="announcementBody" maxlength="1000" placeholder="Enter notice or advertisement details"></div>
+   <div class="field"><label for="announcementImage">Choose JPG / PNG / WebP / GIF image or poster</label><input id="announcementImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required></div>
+   <div class="field"><button type="submit" id="publishAnnouncementButton">Publish to All Members</button><button type="button" class="secondary" id="clearAnnouncementForm">Clear Form</button></div>
+  </form>
+  <div id="adminAnnouncementsList"></div>
  </section>
  <section id="balancesPanel" class="admin-section hidden">
   <h2>Membership Balance Management</h2>
@@ -216,7 +230,7 @@ showDashboard(currentRole==="admin"?"admin":"member");
 const displayName=p.full_name||"Member";$("memberWelcome").textContent="Welcome, "+displayName;$("displayMemberName").textContent=displayName;$("displayMemberEmail").textContent=p.email||user.email||"";$("displayLoginTime").textContent=loginAt.toLocaleString();$("memberAvatar").textContent=displayName.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();$("memberProfile").textContent=(p.email||user.email||"")+(p.phone?" · "+p.phone:"");startInactivityTimer();
  await loadMemberExtras(p,user);
  if(currentRole==="admin"){$("adminWelcome").textContent="Welcome, "+displayName;await Promise.allSettled([loadMembers(),refreshAdminData()]);}}
-async function loadMembers(){const body=$("memberRows");body.innerHTML="<tr><td colspan='4'>Loading…</td></tr>";try{const {data,error}=await db.from("profiles").select("id,full_name,email,phone,status,created_at").order("created_at",{ascending:false});if(error)throw error;body.innerHTML="";if(!data.length){body.innerHTML="<tr><td colspan='4'>No registrations found.</td></tr>";return;}data.forEach(m=>{const tr=document.createElement("tr");const name=document.createElement("td");name.textContent=(m.full_name||"Member")+" · "+(m.email||"");const phone=document.createElement("td");phone.textContent=m.phone||"—";const stat=document.createElement("td");const pill=document.createElement("span");pill.className="pill "+(m.status==="approved"?"approved":m.status==="rejected"?"rejected":"");pill.textContent=m.status;stat.append(pill);const act=document.createElement("td");act.className="actions";if(m.status!=="approved"){const b=document.createElement("button");b.className="small";b.textContent="Approve";b.onclick=()=>updateStatus(m.id,"approved");act.append(b);}if(m.status!=="rejected"){const b=document.createElement("button");b.className="danger small";b.textContent="Reject";b.onclick=()=>updateStatus(m.id,"rejected");act.append(b);}tr.append(name,phone,stat,act);body.append(tr);});}catch(e){message("adminMessage",e.message||"Could not load members.","error");body.innerHTML="<tr><td colspan='4'>Unable to load members.</td></tr>";}}
+async function loadMembers(){const body=$("memberRows");body.innerHTML="<tr><td colspan='5'>Loading…</td></tr>";try{const {data,error}=await db.from("profiles").select("id,full_name,email,phone,status,membership_no,created_at").order("created_at",{ascending:false});if(error)throw error;body.innerHTML="";if(!data.length){body.innerHTML="<tr><td colspan='5'>No registrations found.</td></tr>";return;}data.forEach(m=>{const tr=document.createElement("tr");const name=document.createElement("td");name.textContent=(m.full_name||"Member")+" · "+(m.email||"");const memno=document.createElement("td");memno.textContent=m.membership_no||"Not allocated";const phone=document.createElement("td");phone.textContent=m.phone||"—";const stat=document.createElement("td");const pill=document.createElement("span");pill.className="pill "+(m.status==="approved"?"approved":m.status==="rejected"?"rejected":"");pill.textContent=m.status;stat.append(pill);const act=document.createElement("td");act.className="actions";if(m.status!=="approved"){const b=document.createElement("button");b.className="small";b.textContent="Approve";b.onclick=()=>updateStatus(m.id,"approved");act.append(b);}if(m.status!=="rejected"){const b=document.createElement("button");b.className="danger small";b.textContent="Reject";b.onclick=()=>updateStatus(m.id,"rejected");act.append(b);}tr.append(name,memno,phone,stat,act);body.append(tr);});}catch(e){message("adminMessage",e.message||"Could not load members.","error");body.innerHTML="<tr><td colspan='5'>Unable to load members.</td></tr>";}}
 async function updateStatus(id,status){try{const {error}=await db.from("profiles").update({status}).eq("id",id);if(error)throw error;message("adminMessage","Member status updated to "+status+".","success");await loadMembers();}catch(e){message("adminMessage",e.message||"Update failed.","error");}}
 
 const PHOTO_BUCKET="member-photos";let adminMembersCache=[];
@@ -224,7 +238,7 @@ function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function lkr(v){return Number(v||0).toLocaleString("en-LK",{minimumFractionDigits:2,maximumFractionDigits:2});}
 async function loadMemberExtras(p,user){
  $("displayMembershipNo").textContent=(p.membership_no&&String(p.membership_no).trim())?p.membership_no:"Awaiting administrator allocation";
- await loadOwnDocs(user.id);await loadOwnBalance(user.id);await loadOwnPhoto(user.id,p.photo_path);
+ await loadOwnDocs(user.id);await loadOwnBalance(user.id);await loadOwnPhoto(user.id,p.photo_path);await renderMemberAnnouncements();
 }
 async function loadOwnDocs(uid){
  const el=$("myDocuments");
@@ -239,12 +253,12 @@ async function loadOwnDocs(uid){
     const {data:signed,error:se}=await db.storage.from("member-documents").createSignedUrl(d.storage_path,3600);
     if(!se&&signed?.signedUrl)fileUrl=signed.signedUrl;
    }
-   const links=[];
-   if(fileUrl)links.push(`<a href="${esc(fileUrl)}" target="_blank" rel="noopener noreferrer">Download uploaded file ↗</a>`);
+   const links=[];let preview="";const storedName=(d.storage_path||"").split("/").pop()||"";const isImage=/\.(jpg|jpeg|png|webp|gif)$/i.test(storedName);
+   if(fileUrl){if(isImage)preview=`<img class="doc-thumb" src="${esc(fileUrl)}" alt="${esc(d.document_name)}" data-preview="${esc(fileUrl)}"> `;links.push(`<a href="${esc(fileUrl)}" download target="_blank" rel="noopener noreferrer">Download uploaded file ↗</a>`);if(isImage)links.push(`<a href="${esc(fileUrl)}" target="_blank" rel="noopener noreferrer">View full size ↗</a>`);}
    if(d.google_drive_url)links.push(`<a href="${esc(d.google_drive_url)}" target="_blank" rel="noopener noreferrer">Open Google Drive ↗</a>`);
-   items.push(`<div class="document-item"><strong>${esc(d.document_name)}</strong><p>${esc(d.description||"")}</p>${links.join(" · ")||"<span class='muted'>File link unavailable. Contact the administrator.</span>"}</div>`);
+   items.push(`<div class="document-item"><strong>${esc(d.document_name)}</strong><p>${esc(d.description||"")}</p>${preview}<div class="inline-actions">${links.join(" · ")||"<span class='muted'>File link unavailable. Contact the administrator.</span>"}</div></div>`);
   }
-  el.innerHTML=items.join("");
+  el.innerHTML=items.join("");el.querySelectorAll("[data-preview]").forEach(img=>img.addEventListener("click",()=>showImagePreview(img.dataset.preview,img.alt)));
  }catch(e){el.textContent="Could not load documents: "+e.message;}
 }
 async function loadOwnBalance(uid){
@@ -270,13 +284,13 @@ async function refreshAdminData(){
  const {data,error}=await db.from("profiles").select("id,email,full_name,phone,status,role,membership_no,photo_path,created_at").order("created_at",{ascending:false});if(error)throw error;adminMembersCache=data||[];
  const options=adminMembersCache.map(m=>`<option value="${m.id}">${esc(m.full_name||m.email)} — ${esc(m.status)}</option>`).join("");
  $("documentMember").innerHTML=options;$("balanceMember").innerHTML=options;$("adminPhotoMember").innerHTML=options;
- await renderDirectory();await renderAdminDocs();await renderAdminBalances();
+ await renderDirectory();await renderAdminDocs();await renderAdminBalances();await renderAdminAnnouncements();
 }
 async function renderDirectory(){
  const body=$("directoryRows");body.innerHTML="";
  for(const m of adminMembersCache){let img="<span class='muted'>No photo</span>";
  if(m.photo_path){const {data}=await db.storage.from(PHOTO_BUCKET).createSignedUrl(m.photo_path,3600);if(data?.signedUrl)img=`<img class="photo-cell" src="${data.signedUrl}" alt="Member photograph">`;}
- const tr=document.createElement("tr");tr.innerHTML=`<td>${img}</td><td><strong>${esc(m.full_name||"Member")}</strong></td><td>${esc(m.email||"—")}</td><td>${esc(m.phone||"—")}</td><td>${esc(m.status)}</td><td><input id="memberno-${m.id}" value="${esc(m.membership_no||"")}" placeholder="Enter M001" aria-label="Membership number for ${esc(m.full_name||m.email)}"></td><td><div class="inline-actions"><button type="button" class="small" data-save-no="${m.id}">Save / Update Number</button><button type="button" class="secondary small" data-delete-no="${m.id}">Remove Number</button><button type="button" class="danger small" data-remove-profile="${m.id}">Remove Member</button></div></td>`;body.append(tr);}
+ const tr=document.createElement("tr");tr.innerHTML=`<td>${img}</td><td><strong>${esc(m.full_name||"Member")}</strong><br><span class="muted">${esc(m.membership_no||"No membership number")}</span></td><td>${esc(m.email||"—")}</td><td>${esc(m.phone||"—")}</td><td>${esc(m.status)}</td><td><input id="memberno-${m.id}" value="${esc(m.membership_no||"")}" placeholder="Enter M001" aria-label="Membership number for ${esc(m.full_name||m.email)}"></td><td><div class="inline-actions"><button type="button" class="small" data-save-no="${m.id}">Save / Update Number</button><button type="button" class="secondary small" data-delete-no="${m.id}">Remove Number</button><button type="button" class="danger small" data-remove-profile="${m.id}">Remove Member</button></div></td>`;body.append(tr);}
  body.querySelectorAll("[data-save-no]").forEach(b=>b.onclick=()=>saveNo(b.dataset.saveNo));
  body.querySelectorAll("[data-delete-no]").forEach(b=>b.onclick=()=>deleteNo(b.dataset.deleteNo));
  body.querySelectorAll("[data-remove-profile]").forEach(b=>b.onclick=()=>removeProfile(b.dataset.removeProfile));
@@ -420,7 +434,7 @@ $("documentForm").onsubmit=async e=>{
 async function renderAdminDocs(){
  const el=$("adminDocumentsList");
  try{
-  const {data,error}=await db.from("member_documents").select("id,member_id,document_name,description,google_drive_url,storage_path,profiles(full_name,email)").order("created_at",{ascending:false});
+  const {data,error}=await db.from("member_documents").select("id,member_id,document_name,description,google_drive_url,storage_path,profiles(full_name,email,membership_no)").order("created_at",{ascending:false});
   if(error)throw error;
   const cards=[];
   for(const d of (data||[])){
@@ -429,12 +443,13 @@ async function renderAdminDocs(){
     const {data:signed}=await db.storage.from("member-documents").createSignedUrl(d.storage_path,3600);
     if(signed?.signedUrl)fileUrl=signed.signedUrl;
    }
-   const links=[];
-   if(fileUrl){const storedName=(d.storage_path||"").split("/").pop()||"Uploaded file";links.push(`<span>Saved file: <strong>${esc(storedName)}</strong></span> <a href="${esc(fileUrl)}" target="_blank" rel="noopener noreferrer">View / download</a>`);}
+   const links=[];let preview="";
+   if(fileUrl){const storedName=(d.storage_path||"").split("/").pop()||"Uploaded file";const isImage=/\.(jpg|jpeg|png|webp|gif)$/i.test(storedName);if(isImage)preview=`<img class="doc-thumb" src="${esc(fileUrl)}" alt="${esc(d.document_name)}" data-preview="${esc(fileUrl)}"> `;links.push(`<span>Saved file: <strong>${esc(storedName)}</strong></span> <a href="${esc(fileUrl)}" target="_blank" rel="noopener noreferrer">View / download</a>`);}
    if(d.google_drive_url){let driveLabel="Google Drive";try{driveLabel=new URL(d.google_drive_url).hostname+new URL(d.google_drive_url).pathname;}catch{}links.push(`<span>Drive reference: ${esc(driveLabel)}</span> <a href="${esc(d.google_drive_url)}" target="_blank" rel="noopener noreferrer">Open link</a>`);}
-   cards.push(`<div class="document-item"><strong>${esc(d.document_name)}</strong> — ${esc(d.profiles?.full_name||d.profiles?.email||"Member")}<p>${esc(d.description||"")}</p>${links.join(" · ")||"<span class='muted'>No file link</span>"}<div class="inline-actions"><button class="secondary small" data-edit-doc="${d.id}">Edit</button><button class="danger small" data-del-doc="${d.id}">Remove</button></div></div>`);
+   cards.push(`<div class="document-item"><strong>${esc(d.document_name)}</strong> — ${esc(d.profiles?.membership_no||"No number")} · ${esc(d.profiles?.full_name||d.profiles?.email||"Member")}<p>${esc(d.description||"")}</p>${preview}${links.join(" · ")||"<span class='muted'>No file link</span>"}<div class="inline-actions"><button class="secondary small" data-edit-doc="${d.id}">Edit</button><button class="danger small" data-del-doc="${d.id}">Remove</button></div></div>`);
   }
   el.innerHTML=cards.join("")||"<p class='muted'>No documents assigned.</p>";
+  el.querySelectorAll("[data-preview]").forEach(img=>img.addEventListener("click",()=>showImagePreview(img.dataset.preview,img.alt)));
   el.querySelectorAll("[data-edit-doc]").forEach(b=>b.onclick=()=>editDoc(b.dataset.editDoc));
   el.querySelectorAll("[data-del-doc]").forEach(b=>b.onclick=()=>deleteDoc(b.dataset.delDoc));
  }catch(e){el.textContent="Could not load documents: "+e.message;}
@@ -457,6 +472,46 @@ async function deleteDoc(id){
   message("adminMessage","Document and uploaded file removed.","success");await renderAdminDocs();
  }catch(e){message("adminMessage",e.message||"Could not remove document.","error");}
 }
+// Common announcements: private Storage bucket; only approved members can read signed image URLs.
+const ANNOUNCEMENT_BUCKET="member-announcements";
+function showImagePreview(url,alt="Image"){
+ let modal=document.getElementById("imageLightbox");if(!modal){modal=document.createElement("div");modal.id="imageLightbox";modal.className="image-lightbox hidden";modal.innerHTML='<button type="button" id="closeImageLightbox">Close ✕</button><img id="lightboxImage" alt="Enlarged image">';document.body.appendChild(modal);modal.addEventListener("click",e=>{if(e.target===modal||e.target.id==="closeImageLightbox")modal.classList.add("hidden");});}
+ modal.querySelector("img").src=url;modal.querySelector("img").alt=alt;modal.classList.remove("hidden");
+}
+$("announcementForm").onsubmit=async e=>{
+ e.preventDefault();const btn=$("publishAnnouncementButton");btn.disabled=true;
+ try{
+  if(currentRole!=="admin")throw new Error("Administrator access only.");
+  const title=$("announcementTitle").value.trim(),body=$("announcementBody").value.trim(),file=$("announcementImage").files?.[0];
+  if(!title||!file)throw new Error("Enter a title and choose an image/poster.");
+  if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)||file.size>10*1024*1024)throw new Error("Choose JPG, PNG, WebP or GIF up to 10 MB.");
+  const {data:userData,error:userErr}=await db.auth.getUser();if(userErr||!userData.user)throw new Error("Please sign in again.");
+  const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");const path=`${userData.user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+  const {error:upErr}=await db.storage.from(ANNOUNCEMENT_BUCKET).upload(path,file,{upsert:false,contentType:file.type});if(upErr)throw upErr;
+  const {error:insErr}=await db.from("announcements").insert({title,body:body||null,storage_path:path,created_by:userData.user.id});
+  if(insErr){await db.storage.from(ANNOUNCEMENT_BUCKET).remove([path]);throw insErr;}
+  $("announcementForm").reset();message("adminMessage","Announcement published for all approved members.","success");await renderAdminAnnouncements();
+ }catch(err){message("adminMessage","Could not publish announcement: "+(err.message||err),"error");}finally{btn.disabled=false;}
+};
+$("clearAnnouncementForm").onclick=()=>$("announcementForm").reset();
+async function renderMemberAnnouncements(){
+ const el=$("memberAnnouncements");if(!el)return;
+ try{const {data,error}=await db.from("announcements").select("id,title,body,storage_path,created_at").order("created_at",{ascending:false});if(error)throw error;
+  if(!data?.length){el.innerHTML='<span class="muted">No announcements have been published.</span>';return;}
+  const cards=[];for(const a of data){const {data:signed,error:se}=await db.storage.from(ANNOUNCEMENT_BUCKET).createSignedUrl(a.storage_path,3600);const url=!se?signed?.signedUrl:"";cards.push(`<article class="announcement-card"><h3>${esc(a.title)}</h3><p>${esc(a.body||"")}</p>${url?`<img class="announcement-image" src="${esc(url)}" alt="${esc(a.title)}" data-preview="${esc(url)}"><div class="inline-actions"><a href="${esc(url)}" download target="_blank" rel="noopener noreferrer">Download original image</a><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open full size</a></div>`:'<span class="muted">Image unavailable.</span>'}<div class="announcement-meta">Published: ${new Date(a.created_at).toLocaleString()}</div></article>`);}
+  el.innerHTML=cards.join("");el.querySelectorAll("[data-preview]").forEach(img=>img.addEventListener("click",()=>showImagePreview(img.dataset.preview,img.alt)));
+ }catch(err){el.textContent="Could not load announcements: "+err.message;}
+}
+async function renderAdminAnnouncements(){
+ const el=$("adminAnnouncementsList");if(!el)return;
+ try{const {data,error}=await db.from("announcements").select("id,title,body,storage_path,created_at").order("created_at",{ascending:false});if(error)throw error;
+  if(!data?.length){el.innerHTML='<p class="muted">No announcements published.</p>';return;}
+  const cards=[];for(const a of data){const {data:signed}=await db.storage.from(ANNOUNCEMENT_BUCKET).createSignedUrl(a.storage_path,3600);const url=signed?.signedUrl||"";cards.push(`<article class="announcement-card"><h3>${esc(a.title)}</h3><p>${esc(a.body||"")}</p>${url?`<img class="announcement-image" src="${esc(url)}" alt="${esc(a.title)}" data-preview="${esc(url)}"><div><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">View / Download</a></div>`:''}<div class="announcement-meta">${new Date(a.created_at).toLocaleString()}</div><button type="button" class="danger small" data-delete-announcement="${a.id}">Delete announcement</button></article>`);}
+  el.innerHTML=cards.join("");el.querySelectorAll("[data-preview]").forEach(img=>img.addEventListener("click",()=>showImagePreview(img.dataset.preview,img.alt)));el.querySelectorAll("[data-delete-announcement]").forEach(b=>b.onclick=()=>deleteAnnouncement(b.dataset.deleteAnnouncement));
+ }catch(err){el.textContent="Could not load announcements: "+err.message;}
+}
+async function deleteAnnouncement(id){if(currentRole!=="admin"||!confirm("Delete this announcement for all members?"))return;try{const {data,error:readErr}=await db.from("announcements").select("storage_path").eq("id",id).single();if(readErr)throw readErr;const {error}=await db.from("announcements").delete().eq("id",id);if(error)throw error;if(data?.storage_path)await db.storage.from(ANNOUNCEMENT_BUCKET).remove([data.storage_path]);message("adminMessage","Announcement deleted.","success");await renderAdminAnnouncements();}catch(err){message("adminMessage","Could not delete announcement: "+err.message,"error");}}
+
 $("balanceForm").onsubmit=async e=>{
  e.preventDefault();try{const row={member_id:$("balanceMember").value,balance_due:Number($("balanceAmount").value),description:$("balanceDescription").value.trim()};if(!Number.isFinite(row.balance_due)||row.balance_due<0)throw new Error("Enter a valid balance.");
  const {error}=await db.from("membership_accounts").upsert(row,{onConflict:"member_id"});if(error)throw error;$("balanceForm").reset();message("adminMessage","Membership balance saved.","success");await renderAdminBalances();
@@ -472,18 +527,19 @@ $("deleteBalanceButton").onclick=async()=>{
  catch(err){message("adminMessage","Could not delete balance: "+err.message,"error");}
 };
 async function renderAdminBalances(){
- const el=$("adminBalancesList");try{const {data,error}=await db.from("membership_accounts").select("member_id,balance_due,description,profiles(full_name,email)").order("updated_at",{ascending:false});if(error)throw error;
- el.innerHTML=data.map(a=>`<div class="document-item"><strong>${esc(a.profiles?.full_name||a.profiles?.email||"Member")}</strong><div class="balance-amount">Rs. ${lkr(a.balance_due)}</div><p>${esc(a.description||"")}</p><button class="secondary small" data-edit-balance="${a.member_id}">Edit</button></div>`).join("")||"<p class='muted'>No balances recorded.</p>";
+ const el=$("adminBalancesList");try{const {data,error}=await db.from("membership_accounts").select("member_id,balance_due,description,profiles(full_name,email,membership_no)").order("updated_at",{ascending:false});if(error)throw error;
+ el.innerHTML=data.map(a=>`<div class="document-item"><strong>${esc(a.profiles?.membership_no||"No number")} · ${esc(a.profiles?.full_name||a.profiles?.email||"Member")}</strong><div class="balance-amount">Rs. ${lkr(a.balance_due)}</div><p>${esc(a.description||"")}</p><button class="secondary small" data-edit-balance="${a.member_id}">Edit</button></div>`).join("")||"<p class='muted'>No balances recorded.</p>";
  el.querySelectorAll("[data-edit-balance]").forEach(b=>b.onclick=()=>editBalance(b.dataset.editBalance));
  }catch(e){el.textContent="Could not load balances: "+e.message;}
 }
 async function editBalance(id){const {data,error}=await db.from("membership_accounts").select("*").eq("member_id",id).single();if(error){message("adminMessage",error.message,"error");return;}
  $("balanceMember").value=data.member_id;$("balanceAmount").value=data.balance_due;$("balanceDescription").value=data.description||"";$("balanceForm").scrollIntoView({behavior:"smooth"});}
-document.querySelectorAll("[data-admin-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-admin-tab]").forEach(x=>x.classList.toggle("active",x===b));["approvalPanel","directoryPanel","documentsPanel","balancesPanel"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.adminTab));}));
+document.querySelectorAll("[data-admin-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-admin-tab]").forEach(x=>x.classList.toggle("active",x===b));["approvalPanel","directoryPanel","documentsPanel","balancesPanel","announcementsPanel"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.adminTab));}));
 function openAdminPanel(panel){if(currentRole!=="admin"){message("message","Administrator access only.","error");return;}showDashboard("admin");document.querySelector(`[data-admin-tab="${panel}"]`).click();refreshAdminData().catch(e=>message("adminMessage",e.message,"error"));}
 $("navAdminDashboard").onclick=e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");openAdminPanel("approvalPanel");};
 $("navAdminDocuments").onclick=e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");openAdminPanel("documentsPanel");};
 $("navAdminBalances").onclick=e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");openAdminPanel("balancesPanel");};
+$("navAdminAnnouncements").onclick=e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");openAdminPanel("announcementsPanel");};
 $("navAdminDirectory").onclick=e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");openAdminPanel("directoryPanel");};
 
 $("navLogin").onclick=e=>{e.preventDefault();showAuth("login");};
