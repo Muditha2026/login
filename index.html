@@ -578,7 +578,7 @@ $("documentForm").onsubmit=async e=>{
    if(!allowed)throw new Error("Unsupported file type. Use PDF, Word, Excel or image files.");
    if(file.size>20*1024*1024)throw new Error("The selected file exceeds the 20 MB limit.");
   }
-  const row={member_id,document_name,description,google_drive_url:google_drive_url||null};
+  const row={member_id,document_name,description,google_drive_url:google_drive_url||""};
   if(file){
    const schemaCheck=await db.from("member_documents").select("storage_path").limit(1);
    if(schemaCheck.error&&/storage_path|schema cache|column/i.test(schemaCheck.error.message||"")){
