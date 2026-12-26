@@ -96,6 +96,11 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
 .member-detail-field strong{display:block;color:#183b59;font-size:15px;overflow-wrap:anywhere}
 @media(max-width:650px){.member-detail-grid{grid-template-columns:1fr}}
 
+
+.document-member-lookup{display:flex;flex-direction:column;gap:8px;min-width:220px}
+.document-member-lookup label{margin-top:5px}
+.document-member-lookup select,.document-member-lookup input{width:100%;min-width:0}
+.document-member-lookup small{line-height:1.5}
 </style>
 </head>
 <body>
@@ -237,7 +242,18 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
  <section id="documentsPanel" class="admin-section hidden">
   <h2>Manage Member Documents</h2><p>Select a registered member, then upload a file from your computer, add a Google Drive link, or do both. Documents are visible only to that member and administrators.</p>
   <form id="documentForm" class="feature-form"><input type="hidden" id="documentId">
-   <div class="field"><label for="documentMember">Select member</label><select id="documentMember" required></select></div>
+   <div class="field document-member-lookup">
+    <label for="documentMemberSearchMode">Find member using</label>
+    <select id="documentMemberSearchMode" aria-label="Choose member search method">
+     <option value="number">Membership Number</option>
+     <option value="name">Member Name</option>
+    </select>
+    <label for="documentMemberSearch">Search member</label>
+    <input id="documentMemberSearch" type="search" placeholder="Enter membership number (e.g. M001)" autocomplete="off">
+    <label for="documentMember">Select matching member</label>
+    <select id="documentMember" required><option value="">Search and select a member</option></select>
+    <small class="muted" id="documentMemberSearchHint">Search by membership number, then select the member from the results.</small>
+   </div>
    <div class="field"><label for="documentName">Document name</label><input id="documentName" required maxlength="150" placeholder="e.g. Membership Certificate"></div>
    <div class="field"><label for="documentFile">Choose file from computer (PDF, Word, Excel, image)</label><input id="documentFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.webp"></div>
    <div class="field"><label for="documentUrl">Google Drive link (optional)</label><input id="documentUrl" type="url" placeholder="https://drive.google.com/..."></div>
@@ -356,10 +372,37 @@ $("memberPhotoInput").addEventListener("change",async e=>{
  await loadOwnPhoto(user.id,path);message("passwordMessage","Profile photograph updated.","success");
  }catch(err){message("passwordMessage","Photo upload failed: "+err.message,"error");}finally{e.target.value="";}
 });
+function renderDocumentMemberMatches(){
+ const mode=$("documentMemberSearchMode")?.value||"number";
+ const query=($("documentMemberSearch")?.value||"").trim().toLowerCase();
+ const select=$("documentMember");
+ if(!select)return;
+ const matches=adminMembersCache.filter(m=>{
+  const value=mode==="number"?String(m.membership_no||""):String(m.full_name||"");
+  return !query||value.toLowerCase().includes(query);
+ }).slice(0,100);
+ const previous=select.value;
+ select.innerHTML='<option value="">Select a matching member</option>'+matches.map(m=>
+  `<option value="${esc(m.id)}">${esc(m.membership_no||"No number")} — ${esc(m.full_name||m.email||"Member")}</option>`
+ ).join("");
+ if(matches.some(m=>m.id===previous))select.value=previous;
+ const hint=$("documentMemberSearchHint");
+ const input=$("documentMemberSearch");
+ if(input)input.placeholder=mode==="number"?"Enter membership number (e.g. M001)":"Enter member name";
+ if(hint)hint.textContent=mode==="number"?"Search by membership number, then select the member from the results.":"Search by member name, then select the member from the results.";
+}
+$("documentMemberSearchMode")?.addEventListener("change",()=>{
+ $("documentMemberSearch").value="";
+ renderDocumentMemberMatches();
+ $("documentMemberSearch").focus();
+});
+$("documentMemberSearch")?.addEventListener("input",renderDocumentMemberMatches);
+
 async function refreshAdminData(){
  const {data,error}=await db.from("profiles").select("id,email,full_name,phone,status,role,membership_no,photo_path,created_at").order("created_at",{ascending:false});if(error)throw error;adminMembersCache=data||[];
- const options=adminMembersCache.map(m=>`<option value="${m.id}">${esc(m.full_name||m.email)} — ${esc(m.status)}</option>`).join("");
- $("documentMember").innerHTML=options;$("balanceMember").innerHTML=options;$("adminPhotoMember").innerHTML=options;
+ const options=adminMembersCache.map(m=>`<option value="${m.id}">${esc(m.membership_no||"No number")} — ${esc(m.full_name||m.email)} — ${esc(m.status)}</option>`).join("");
+ $("documentMember").innerHTML='<option value="">Search and select a member</option>';$("balanceMember").innerHTML='<option value="">Select a member</option>'+options;$("adminPhotoMember").innerHTML='<option value="">Select a member</option>'+options;
+ renderDocumentMemberMatches();
  await renderDirectory();renderMemberDetailChoices();await renderAdminDocs();await renderAdminBalances();await renderAdminAnnouncements();
 }
 async function renderDirectory(){
