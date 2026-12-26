@@ -42,7 +42,7 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
 @media print{
  body{background:#fff!important;color:#000!important}
  header,nav,.footer,.top-actions,.admin-tabs,.admin-member-entry,button,a.main-link,
- #memberView,#loginView,#registerView,#resetView,#adminPasswordForm{display:none!important}
+ #memberView,#loginView,#registerView,#resetView{display:none!important}
  main{max-width:none!important;padding:0!important}
  #adminView{display:block!important;box-shadow:none!important;border:0!important}
  #adminView .admin-section{display:block!important;break-inside:avoid}
@@ -86,6 +86,7 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
 .admin-tabs{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 #memberDetailsPanel{border-top-color:#0b8791!important}
 #adminPasswordPanel{border-top-color:#b7791f!important}
+#adminPasswordPanel:not(.hidden) #adminPasswordForm{display:grid!important;gap:14px}
 .member-lookup-panel{padding:20px;background:linear-gradient(135deg,#f0f7fb,#f7f5ff);border:1px solid #dce6f1;border-radius:14px}
 .member-detail-card{margin-top:18px;padding:24px;border:1px solid #d9e4ef;border-radius:14px;background:#fff;box-shadow:0 5px 18px #102b500c}
 .member-detail-card h3{margin:0 0 16px;color:#173e66}
