@@ -335,9 +335,13 @@ async function loadMemberExtras(p,user){
 async function loadOwnDocs(uid){
  const el=$("myDocuments");
  try{
-  const {data,error}=await db.from("member_documents").select("id,document_name,description,google_drive_url,storage_path,created_at").eq("member_id",uid).order("created_at",{ascending:false});
-  if(error)throw error;
-  if(!data.length){el.innerHTML="<span class='muted'>No documents assigned yet.</span>";return;}
+  let result=await db.from("member_documents").select("id,document_name,description,google_drive_url,storage_path,created_at").eq("member_id",uid).order("created_at",{ascending:false});
+  if(result.error&&/storage_path|schema cache|column/i.test(result.error.message||"")){
+   result=await db.from("member_documents").select("id,document_name,description,google_drive_url,created_at").eq("member_id",uid).order("created_at",{ascending:false});
+  }
+  if(result.error)throw result.error;
+  const data=result.data||[];
+  if(!data.length){el.innerHTML="<span class='muted'>No documents have been assigned to your membership yet. Please contact the administrator if you expect a document here.</span>";return;}
   const items=[];
   for(const d of data){
    let fileUrl="";
@@ -345,13 +349,20 @@ async function loadOwnDocs(uid){
     const {data:signed,error:se}=await db.storage.from("member-documents").createSignedUrl(d.storage_path,3600);
     if(!se&&signed?.signedUrl)fileUrl=signed.signedUrl;
    }
-   const links=[];let preview="";const storedName=(d.storage_path||"").split("/").pop()||"";const isImage=/\.(jpg|jpeg|png|webp|gif)$/i.test(storedName);
-   if(fileUrl){if(isImage)preview=`<img class="doc-thumb" src="${esc(fileUrl)}" alt="${esc(d.document_name)}" data-preview="${esc(fileUrl)}"> `;links.push(`<a href="${esc(fileUrl)}" download target="_blank" rel="noopener noreferrer">Download uploaded file ↗</a>`);if(isImage)links.push(`<a href="${esc(fileUrl)}" target="_blank" rel="noopener noreferrer">View full size ↗</a>`);}
+   const links=[];let preview="";
+   const storedName=(d.storage_path||"").split("/").pop()||"";
+   const isImage=/\\.(jpg|jpeg|png|webp|gif)$/i.test(storedName);
+   if(fileUrl){
+    if(isImage)preview=`<img class="doc-thumb" src="${esc(fileUrl)}" alt="${esc(d.document_name)}" data-preview="${esc(fileUrl)}"> `;
+    links.push(`<a href="${esc(fileUrl)}" download target="_blank" rel="noopener noreferrer">Download uploaded file ↗</a>`);
+    if(isImage)links.push(`<a href="${esc(fileUrl)}" target="_blank" rel="noopener noreferrer">View full size ↗</a>`);
+   }
    if(d.google_drive_url)links.push(`<a href="${esc(d.google_drive_url)}" target="_blank" rel="noopener noreferrer">Open Google Drive ↗</a>`);
    items.push(`<div class="document-item"><strong>${esc(d.document_name)}</strong><p>${esc(d.description||"")}</p>${preview}<div class="inline-actions">${links.join(" · ")||"<span class='muted'>File link unavailable. Contact the administrator.</span>"}</div></div>`);
   }
-  el.innerHTML=items.join("");el.querySelectorAll("[data-preview]").forEach(img=>img.addEventListener("click",()=>showImagePreview(img.dataset.preview,img.alt)));
- }catch(e){el.textContent="Could not load documents: "+e.message;}
+  el.innerHTML=items.join("");
+  el.querySelectorAll("[data-preview]").forEach(img=>img.addEventListener("click",()=>showImagePreview(img.dataset.preview,img.alt)));
+ }catch(e){el.innerHTML=`<span class="error-text">Could not load documents: ${esc(e.message||e)}</span>`;}
 }
 async function loadOwnBalance(uid){
  const el=$("memberBalance");try{const {data,error}=await db.from("membership_accounts").select("balance_due,description").eq("member_id",uid).maybeSingle();if(error)throw error;
@@ -568,6 +579,12 @@ $("documentForm").onsubmit=async e=>{
    if(file.size>20*1024*1024)throw new Error("The selected file exceeds the 20 MB limit.");
   }
   const row={member_id,document_name,description,google_drive_url:google_drive_url||null};
+  if(file){
+   const schemaCheck=await db.from("member_documents").select("storage_path").limit(1);
+   if(schemaCheck.error&&/storage_path|schema cache|column/i.test(schemaCheck.error.message||"")){
+    throw new Error("The Supabase member_documents table is missing the storage_path column. Run the SQL migration supplied with this update, then try uploading again. Google Drive links can still be assigned.");
+   }
+  }
   let docId=existingId;
   let oldPath=null;
   if(existingId){
@@ -597,8 +614,12 @@ $("documentForm").onsubmit=async e=>{
 async function renderAdminDocs(){
  const el=$("adminDocumentsList");
  try{
-  const {data,error}=await db.from("member_documents").select("id,member_id,document_name,description,google_drive_url,storage_path,profiles(full_name,email,membership_no)").order("created_at",{ascending:false});
-  if(error)throw error;
+  let result=await db.from("member_documents").select("id,member_id,document_name,description,google_drive_url,storage_path,profiles(full_name,email,membership_no)").order("created_at",{ascending:false});
+  if(result.error&&/storage_path|schema cache|column/i.test(result.error.message||"")){
+   result=await db.from("member_documents").select("id,member_id,document_name,description,google_drive_url,profiles(full_name,email,membership_no)").order("created_at",{ascending:false});
+  }
+  if(result.error)throw result.error;
+  const data=result.data||[];
   const cards=[];
   for(const d of (data||[])){
    let fileUrl="";
