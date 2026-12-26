@@ -58,6 +58,28 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
 .member-topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:8px 0 18px;border-bottom:1px solid var(--line)}.member-brand{display:flex;align-items:center;gap:11px}.member-brand-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#087e8b,#102b50);color:#fff;font-weight:900;font-size:20px}.member-brand strong,.member-brand small{display:block}.member-brand strong{letter-spacing:.7px;color:#102b50}.member-brand small{font-size:12px;color:var(--muted);margin-top:3px}.member-top-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.member-top-actions button{padding:10px 15px}.member-welcome{display:flex;align-items:center;justify-content:space-between;padding:20px 2px 4px}.member-welcome h1{margin:5px 0;font-size:29px}.member-welcome p{margin:4px 0}.welcome-mark{font-size:42px;color:#0b8791;opacity:.65;padding:10px 24px}.member-hero{margin:16px 0 20px;min-height:170px}.member-hero img{height:210px}.member-tabs{display:flex;gap:8px;flex-wrap:wrap;padding:10px;background:#f1f6fa;border:1px solid var(--line);border-radius:14px;margin:18px 0;position:sticky;top:8px;z-index:10}.member-tabs button{background:transparent;color:#31516b;padding:11px 14px;border-radius:9px}.member-tabs button.active{background:linear-gradient(120deg,#087e8b,#102b50);color:#fff;box-shadow:0 4px 12px #102b5020}.member-panel{padding:22px;border:1px solid var(--line);border-radius:16px;background:#fff;min-height:210px}.member-panel h2{margin:3px 0 7px}.section-heading{margin-bottom:18px}.section-heading p{margin:4px 0}.profile-photo-area{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:130px}.profile-photo-area label{font-size:12px;color:var(--teal);cursor:pointer}.profile-photo-area input{max-width:170px;font-size:11px;padding:6px}.member-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}.member-shortcuts button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:6px;padding:18px;background:#f7fbfd;border:1px solid var(--line);color:#183b59;min-height:125px}.member-shortcuts button:hover{border-color:#83cbd0;background:#eef9fa}.member-shortcuts button span{font-size:24px;color:var(--teal)}.member-shortcuts button small{font-weight:400;color:var(--muted)}.empty-state{padding:22px;background:#f7fafc;border:1px dashed #cbd5e1;border-radius:12px;color:var(--muted)}.password-grid{max-width:620px}.password-grid button{margin-top:6px}
 @media(max-width:650px){.member-welcome h1{font-size:24px}.member-tabs{position:static}.member-tabs button{flex:1 1 42%;font-size:12px;padding:10px 8px}.member-panel{padding:16px}.profile-strip{align-items:flex-start}.member-top-actions{width:100%;justify-content:space-between}}
 
+
+/* Administrator workspace: clear, colourful navigation and separated work areas */
+#adminView{max-width:1180px!important;border:1px solid #dce6f1;box-shadow:0 18px 50px #102b5012}
+#adminView>.eyebrow{display:inline-block;background:#e7f3ff;color:#17558b;padding:7px 12px;border-radius:30px;font-weight:800}
+#adminView h1{color:#102b50}
+.admin-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;padding:14px;background:#f0f5fb;border:1px solid #dce6f1;border-radius:16px;position:sticky;top:8px;z-index:10}
+.admin-tabs button{min-height:58px;border:1px solid #d7e3ef;border-radius:12px;background:white;color:#29445f;font-weight:750;text-align:left;padding:12px 14px;box-shadow:0 2px 5px #102b5008}
+.admin-tabs button:nth-child(1){border-left:5px solid #e0a12b}
+.admin-tabs button:nth-child(2){border-left:5px solid #239b83}
+.admin-tabs button:nth-child(3){border-left:5px solid #4385d6}
+.admin-tabs button:nth-child(4){border-left:5px solid #9467c7}
+.admin-tabs button:nth-child(5){border-left:5px solid #d66c78}
+.admin-tabs button.active{background:#173e66;color:#fff;border-color:#173e66;box-shadow:0 6px 16px #173e6630}
+#adminView .admin-section{margin-top:18px;padding:22px;border:1px solid #dce6f1;border-radius:16px;background:linear-gradient(145deg,#fff,#f8fbff);border-top:5px solid #4385d6}
+#approvalPanel{border-top-color:#e0a12b!important}#directoryPanel{border-top-color:#239b83!important}#documentsPanel{border-top-color:#4385d6!important}#balancesPanel{border-top-color:#9467c7!important}#announcementsPanel{border-top-color:#d66c78!important}
+#adminView .panel{background:#f4f8fc;border-color:#dce6f1}
+.admin-search{margin-top:20px;padding:14px;background:#edf4fb;border:1px solid #d9e6f2;border-radius:12px}
+#adminView input,#adminView select{background:#fff}
+#adminView .document-item{border:1px solid #dce6f1;border-radius:12px;padding:16px;margin:10px 0;background:#fff;box-shadow:0 3px 12px #102b5008}
+#adminView .tablewrap{border:1px solid #e0e8f0;border-radius:12px}
+@media(max-width:650px){.admin-tabs{position:static;grid-template-columns:1fr 1fr}.admin-tabs button{font-size:13px;padding:10px}}
+
 </style>
 </head>
 <body>
@@ -192,7 +214,7 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
    <div class="field"><label for="documentDescription">Description</label><input id="documentDescription" maxlength="500" placeholder="Optional details"></div>
    <div class="field"><button type="submit" id="saveDocumentButton">Save Member Document</button><button type="button" class="secondary" id="cancelDocumentEdit">Clear Form</button><button type="button" class="secondary" id="printDocuments">Print Documents</button></div>
   </form><p class="muted">Maximum file size: 20 MB. At least one source is required: a computer file or a Google Drive link.</p>
-  <div id="adminDocumentsList"></div>
+  <div class="field admin-search"><label for="documentSearch">Search documents by member name or membership number</label><input id="documentSearch" type="search" placeholder="Enter member name or M001..."></div><div id="adminDocumentsList"></div>
  </section>
 
  <section id="announcementsPanel" class="admin-section hidden">
@@ -213,7 +235,7 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
    <div class="field"><label for="balanceAmount">Outstanding balance (LKR)</label><input id="balanceAmount" type="number" min="0" step="0.01" required></div>
    <div class="field"><label for="balanceDescription">Payment description</label><input id="balanceDescription" maxlength="500" required></div>
    <div class="field"><button type="submit">Save membership balance</button><button type="button" class="secondary" id="clearBalanceForm">Clear Form</button><button type="button" class="danger" id="deleteBalanceButton">Delete Selected Balance</button><button type="button" class="secondary" id="printBalances">Print Balances</button></div>
-  </form><div id="adminBalancesList"></div>
+  </form><div class="field admin-search"><label for="balanceSearch">Search balances by member name or membership number</label><input id="balanceSearch" type="search" placeholder="Enter member name or M001..."></div><div id="adminBalancesList"></div>
  </section>
  <div class="panel">
   <h2>Change Administrator Password</h2>
@@ -254,7 +276,7 @@ showDashboard(currentRole==="admin"?"admin":"member");
 const displayName=p.full_name||"Member";$("memberWelcome").textContent="Welcome, "+displayName;$("displayMemberName").textContent=displayName;$("displayMemberEmail").textContent=p.email||user.email||"";$("displayLoginTime").textContent=loginAt.toLocaleString();$("memberAvatar").textContent=displayName.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();$("memberProfile").textContent=(p.email||user.email||"")+(p.phone?" · "+p.phone:"");startInactivityTimer();
  await loadMemberExtras(p,user);
  if(currentRole==="admin"){$("adminWelcome").textContent="Welcome, "+displayName;await Promise.allSettled([loadMembers(),refreshAdminData()]);}}
-async function loadMembers(){const body=$("memberRows");body.innerHTML="<tr><td colspan='5'>Loading…</td></tr>";try{const {data,error}=await db.from("profiles").select("id,full_name,email,phone,status,membership_no,created_at").order("created_at",{ascending:false});if(error)throw error;body.innerHTML="";if(!data.length){body.innerHTML="<tr><td colspan='5'>No registrations found.</td></tr>";return;}data.forEach(m=>{const tr=document.createElement("tr");const name=document.createElement("td");name.textContent=(m.full_name||"Member")+" · "+(m.email||"");const memno=document.createElement("td");memno.textContent=m.membership_no||"Not allocated";const phone=document.createElement("td");phone.textContent=m.phone||"—";const stat=document.createElement("td");const pill=document.createElement("span");pill.className="pill "+(m.status==="approved"?"approved":m.status==="rejected"?"rejected":"");pill.textContent=m.status;stat.append(pill);const act=document.createElement("td");act.className="actions";if(m.status!=="approved"){const b=document.createElement("button");b.className="small";b.textContent="Approve";b.onclick=()=>updateStatus(m.id,"approved");act.append(b);}if(m.status!=="rejected"){const b=document.createElement("button");b.className="danger small";b.textContent="Reject";b.onclick=()=>updateStatus(m.id,"rejected");act.append(b);}tr.append(name,memno,phone,stat,act);body.append(tr);});}catch(e){message("adminMessage",e.message||"Could not load members.","error");body.innerHTML="<tr><td colspan='5'>Unable to load members.</td></tr>";}}
+async function loadMembers(){const body=$("memberRows");body.innerHTML="<tr><td colspan='5'>Loading…</td></tr>";try{const {data,error}=await db.from("profiles").select("id,full_name,email,phone,status,membership_no,created_at").order("created_at",{ascending:false});if(error)throw error;body.innerHTML="";if(!data.length){body.innerHTML="<tr><td colspan='5'>No registrations found.</td></tr>";return;}data.forEach(m=>{const tr=document.createElement("tr");const name=document.createElement("td");name.textContent=(m.full_name||"Member")+" · "+(m.email||"");const memno=document.createElement("td");memno.textContent=m.membership_no||"Not allocated";const phone=document.createElement("td");phone.textContent=m.phone||"—";const stat=document.createElement("td");const pill=document.createElement("span");pill.className="pill "+(m.status==="approved"?"approved":m.status==="rejected"?"rejected":"");pill.textContent=m.status;stat.append(pill);const act=document.createElement("td");act.className="actions";if(m.status!=="approved"){const b=document.createElement("button");b.className="small";b.textContent="Approve";b.onclick=()=>updateStatus(m.id,"approved");act.append(b);}if(m.status!=="rejected"){const b=document.createElement("button");b.className="danger small";b.textContent="Reject";b.onclick=()=>updateStatus(m.id,"rejected");act.append(b);}const del=document.createElement("button");del.className="danger small";del.textContent="Delete";del.title="Remove member profile";del.onclick=()=>removeProfile(m.id);act.append(del);tr.append(name,memno,phone,stat,act);body.append(tr);});}catch(e){message("adminMessage",e.message||"Could not load members.","error");body.innerHTML="<tr><td colspan='5'>Unable to load members.</td></tr>";}}
 async function updateStatus(id,status){try{const {error}=await db.from("profiles").update({status}).eq("id",id);if(error)throw error;message("adminMessage","Member status updated to "+status+".","success");await loadMembers();}catch(e){message("adminMessage",e.message||"Update failed.","error");}}
 
 const PHOTO_BUCKET="member-photos";let adminMembersCache=[];
@@ -470,7 +492,7 @@ async function renderAdminDocs(){
    const links=[];let preview="";
    if(fileUrl){const storedName=(d.storage_path||"").split("/").pop()||"Uploaded file";const isImage=/\.(jpg|jpeg|png|webp|gif)$/i.test(storedName);if(isImage)preview=`<img class="doc-thumb" src="${esc(fileUrl)}" alt="${esc(d.document_name)}" data-preview="${esc(fileUrl)}"> `;links.push(`<span>Saved file: <strong>${esc(storedName)}</strong></span> <a href="${esc(fileUrl)}" target="_blank" rel="noopener noreferrer">View / download</a>`);}
    if(d.google_drive_url){let driveLabel="Google Drive";try{driveLabel=new URL(d.google_drive_url).hostname+new URL(d.google_drive_url).pathname;}catch{}links.push(`<span>Drive reference: ${esc(driveLabel)}</span> <a href="${esc(d.google_drive_url)}" target="_blank" rel="noopener noreferrer">Open link</a>`);}
-   cards.push(`<div class="document-item"><strong>${esc(d.document_name)}</strong> — ${esc(d.profiles?.membership_no||"No number")} · ${esc(d.profiles?.full_name||d.profiles?.email||"Member")}<p>${esc(d.description||"")}</p>${preview}${links.join(" · ")||"<span class='muted'>No file link</span>"}<div class="inline-actions"><button class="secondary small" data-edit-doc="${d.id}">Edit</button><button class="danger small" data-del-doc="${d.id}">Remove</button></div></div>`);
+   cards.push(`<div class="document-item searchable-admin-item" data-search="${esc([d.document_name,d.profiles?.membership_no,d.profiles?.full_name,d.profiles?.email].join(" ").toLowerCase())}"><strong>${esc(d.document_name)}</strong> — ${esc(d.profiles?.membership_no||"No number")} · ${esc(d.profiles?.full_name||d.profiles?.email||"Member")}<p>${esc(d.description||"")}</p>${preview}${links.join(" · ")||"<span class='muted'>No file link</span>"}<div class="inline-actions"><button class="secondary small" data-edit-doc="${d.id}">Edit</button><button class="danger small" data-del-doc="${d.id}">Remove</button></div></div>`);
   }
   el.innerHTML=cards.join("")||"<p class='muted'>No documents assigned.</p>";
   el.querySelectorAll("[data-preview]").forEach(img=>img.addEventListener("click",()=>showImagePreview(img.dataset.preview,img.alt)));
@@ -552,7 +574,7 @@ $("deleteBalanceButton").onclick=async()=>{
 };
 async function renderAdminBalances(){
  const el=$("adminBalancesList");try{const {data,error}=await db.from("membership_accounts").select("member_id,balance_due,description,profiles(full_name,email,membership_no)").order("updated_at",{ascending:false});if(error)throw error;
- el.innerHTML=data.map(a=>`<div class="document-item"><strong>${esc(a.profiles?.membership_no||"No number")} · ${esc(a.profiles?.full_name||a.profiles?.email||"Member")}</strong><div class="balance-amount">Rs. ${lkr(a.balance_due)}</div><p>${esc(a.description||"")}</p><button class="secondary small" data-edit-balance="${a.member_id}">Edit</button></div>`).join("")||"<p class='muted'>No balances recorded.</p>";
+ el.innerHTML=data.map(a=>`<div class="document-item searchable-admin-item" data-search="${esc([a.profiles?.membership_no,a.profiles?.full_name,a.profiles?.email,a.description].join(" ").toLowerCase())}"><strong>${esc(a.profiles?.membership_no||"No number")} · ${esc(a.profiles?.full_name||a.profiles?.email||"Member")}</strong><div class="balance-amount">Rs. ${lkr(a.balance_due)}</div><p>${esc(a.description||"")}</p><button class="secondary small" data-edit-balance="${a.member_id}">Edit</button></div>`).join("")||"<p class='muted'>No balances recorded.</p>";
  el.querySelectorAll("[data-edit-balance]").forEach(b=>b.onclick=()=>editBalance(b.dataset.editBalance));
  }catch(e){el.textContent="Could not load balances: "+e.message;}
 }
@@ -700,5 +722,14 @@ $("resetForm").onsubmit=async e=>{
  if(location.hash.includes("type=recovery")){showRecoveryScreen();return;}
  if(session){try{await routeUser(session.user);}catch(e){await db.auth.signOut();message("message",e.message||"Could not verify account permissions.","error");}}
 })();
+
+function filterAdminItems(inputId,containerId){
+ const q=($(inputId)?.value||"").trim().toLowerCase();
+ $(containerId)?.querySelectorAll(".searchable-admin-item").forEach(item=>{
+  item.classList.toggle("hidden",!!q&&!item.dataset.search.includes(q));
+ });
+}
+$("documentSearch")?.addEventListener("input",()=>filterAdminItems("documentSearch","adminDocumentsList"));
+$("balanceSearch")?.addEventListener("input",()=>filterAdminItems("balanceSearch","adminBalancesList"));
 </script>
 </body></html>
