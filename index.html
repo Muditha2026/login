@@ -80,6 +80,21 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
 #adminView .tablewrap{border:1px solid #e0e8f0;border-radius:12px}
 @media(max-width:650px){.admin-tabs{position:static;grid-template-columns:1fr 1fr}.admin-tabs button{font-size:13px;padding:10px}}
 
+
+
+/* Professional administrator member lookup and print layout */
+.admin-tabs{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+#memberDetailsPanel{border-top-color:#0b8791!important}
+#adminPasswordPanel{border-top-color:#b7791f!important}
+.member-lookup-panel{padding:20px;background:linear-gradient(135deg,#f0f7fb,#f7f5ff);border:1px solid #dce6f1;border-radius:14px}
+.member-detail-card{margin-top:18px;padding:24px;border:1px solid #d9e4ef;border-radius:14px;background:#fff;box-shadow:0 5px 18px #102b500c}
+.member-detail-card h3{margin:0 0 16px;color:#173e66}
+.member-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.member-detail-field{padding:14px;border:1px solid #e3eaf1;border-radius:10px;background:#f9fbfd}
+.member-detail-field small{display:block;color:#718096;font-size:11px;text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px}
+.member-detail-field strong{display:block;color:#183b59;font-size:15px;overflow-wrap:anywhere}
+@media(max-width:650px){.member-detail-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -90,6 +105,7 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
 <a href="#" id="navAdminDocuments">Manage Member Documents</a>
 <a href="#" id="navAdminBalances">Membership Balance Management</a>
 <a href="#" id="navAdminAnnouncements">Common Announcements</a>
+<a href="#" id="navAdminPassword">Change Administrator Password</a>
 </div></div></div></nav></header>
 <main>
 <section id="authView" class="card narrow">
@@ -185,6 +201,8 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
   <button type="button" data-admin-tab="documentsPanel">Manage Member Documents</button>
   <button type="button" data-admin-tab="balancesPanel">Membership Balances</button>
   <button type="button" data-admin-tab="announcementsPanel">Common Announcements</button>
+  <button type="button" data-admin-tab="memberDetailsPanel">Member Details & Print</button>
+  <button type="button" data-admin-tab="adminPasswordPanel">Admin Password</button>
  </div>
  <section id="approvalPanel" class="admin-section">
   <div class="row"><strong>Member registrations</strong><div class="inline-actions"><button id="refreshMembers" class="secondary small">Refresh list</button><button type="button" id="printApprovals" class="secondary small">Print</button></div></div>
@@ -203,6 +221,17 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
     <div class="field"><button type="submit" id="saveAdminPhoto">Save Member Photograph</button><button type="button" class="secondary" id="clearAdminPhoto">Clear</button></div>
    </form>
   </div>
+ </section>
+ <section id="memberDetailsPanel" class="admin-section hidden">
+  <h2>Member Details & Official Printout</h2>
+  <p>Search by membership number or member name. Select the correct member to view the registered details and prepare an individual member information sheet.</p>
+  <div class="panel member-lookup-panel">
+   <div class="field"><label for="memberDetailSearch">Search by Member Number or Name</label><input id="memberDetailSearch" type="search" list="memberDetailOptions" placeholder="Enter M001 or start typing a member name..." autocomplete="off"></div>
+   <datalist id="memberDetailOptions"></datalist>
+   <div class="field"><label for="memberDetailSelect">Select Member</label><select id="memberDetailSelect"><option value="">Search and select a member</option></select></div>
+   <div class="inline-actions"><button type="button" class="secondary small" id="clearMemberDetail">Clear Selection</button><button type="button" id="printMemberDetail" disabled>Print Member Details</button></div>
+  </div>
+  <div id="memberDetailCard" class="member-detail-card empty-state">Search for a member and select the correct record to display the member details here.</div>
  </section>
  <section id="documentsPanel" class="admin-section hidden">
   <h2>Manage Member Documents</h2><p>Select a registered member, then upload a file from your computer, add a Google Drive link, or do both. Documents are visible only to that member and administrators.</p>
@@ -237,17 +266,17 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--teal);colo
    <div class="field"><button type="submit">Save membership balance</button><button type="button" class="secondary" id="clearBalanceForm">Clear Form</button><button type="button" class="danger" id="deleteBalanceButton">Delete Selected Balance</button><button type="button" class="secondary" id="printBalances">Print Balances</button></div>
   </form><div class="field admin-search"><label for="balanceSearch">Search balances by member name or membership number</label><input id="balanceSearch" type="search" placeholder="Enter member name or M001..."></div><div id="adminBalancesList"></div>
  </section>
- <div class="panel">
+ <section id="adminPasswordPanel" class="admin-section hidden">
   <h2>Change Administrator Password</h2>
-  <p>Enter your current password, your new password, and re-enter the new password to verify it.</p>
+  <p>Update the password for the currently signed-in administrator account. Enter your current password and confirm the new password.</p>
   <div id="adminPasswordMessage" class="notice hidden" role="status"></div>
-  <form id="adminPasswordForm">
+  <form id="adminPasswordForm" class="password-grid">
    <div class="field"><label for="adminCurrentPassword">Current password</label><input id="adminCurrentPassword" type="password" autocomplete="current-password" required></div>
    <div class="field"><label for="adminNewPassword">New password (minimum 8 characters)</label><input id="adminNewPassword" type="password" minlength="8" autocomplete="new-password" required></div>
    <div class="field"><label for="adminConfirmPassword">Re-enter new password</label><input id="adminConfirmPassword" type="password" minlength="8" autocomplete="new-password" required></div>
    <div class="field"><button type="submit" id="adminChangePasswordButton">Change Password</button><button type="button" class="secondary" id="clearAdminPasswordForm">Clear Form</button></div>
   </form>
- </div>
+ </section>
 </section>
 </main><div class="footer">© Muditha · Member Portal</div>
 
@@ -330,7 +359,7 @@ async function refreshAdminData(){
  const {data,error}=await db.from("profiles").select("id,email,full_name,phone,status,role,membership_no,photo_path,created_at").order("created_at",{ascending:false});if(error)throw error;adminMembersCache=data||[];
  const options=adminMembersCache.map(m=>`<option value="${m.id}">${esc(m.full_name||m.email)} — ${esc(m.status)}</option>`).join("");
  $("documentMember").innerHTML=options;$("balanceMember").innerHTML=options;$("adminPhotoMember").innerHTML=options;
- await renderDirectory();await renderAdminDocs();await renderAdminBalances();await renderAdminAnnouncements();
+ await renderDirectory();renderMemberDetailChoices();await renderAdminDocs();await renderAdminBalances();await renderAdminAnnouncements();
 }
 async function renderDirectory(){
  const body=$("directoryRows");body.innerHTML="";
@@ -350,6 +379,50 @@ function filterMemberDirectory(){
 }
 $("memberSearch").addEventListener("input",filterMemberDirectory);
 $("clearMemberSearch").onclick=()=>{$("memberSearch").value="";filterMemberDirectory();};
+
+function renderMemberDetailChoices(){
+ const q=($("memberDetailSearch").value||"").trim().toLowerCase();
+ const matches=adminMembersCache.filter(m=>{
+  const no=String(m.membership_no||"").toLowerCase(),name=String(m.full_name||"").toLowerCase();
+  return !q||no.includes(q)||name.includes(q)||String(m.email||"").toLowerCase().includes(q);
+ }).slice(0,100);
+ $("memberDetailSelect").innerHTML='<option value="">Select a member…</option>'+matches.map(m=>`<option value="${esc(m.id)}">${esc(m.membership_no||"No number")} — ${esc(m.full_name||m.email||"Member")}</option>`).join("");
+ $("memberDetailOptions").innerHTML=matches.map(m=>`<option value="${esc((m.membership_no?m.membership_no+" — ":"")+(m.full_name||m.email||"Member"))}"></option>`).join("");
+ const exact=adminMembersCache.find(m=>String(m.membership_no||"").toLowerCase()===q||String(m.full_name||"").toLowerCase()===q);
+ if(exact){$("memberDetailSelect").value=exact.id;showMemberDetail(exact.id);}
+ else if(!q){$("memberDetailSelect").value="";showMemberDetail("");}
+}
+function showMemberDetail(id){
+ const m=adminMembersCache.find(x=>x.id===id);
+ const card=$("memberDetailCard"),btn=$("printMemberDetail");
+ if(!m){card.className="member-detail-card empty-state";card.textContent="Search for a member and select the correct record to display the member details here.";btn.disabled=true;return;}
+ const enrolled=m.created_at?new Date(m.created_at).toLocaleDateString("en-GB",{day:"2-digit",month:"long",year:"numeric"}):"Not available";
+ card.className="member-detail-card";
+ card.innerHTML=`<h3>Member Information</h3><div class="member-detail-grid">
+ <div class="member-detail-field"><small>Member Name</small><strong>${esc(m.full_name||"—")}</strong></div>
+ <div class="member-detail-field"><small>Email Address</small><strong>${esc(m.email||"—")}</strong></div>
+ <div class="member-detail-field"><small>Enrollment Date</small><strong>${esc(enrolled)}</strong></div>
+ <div class="member-detail-field"><small>Member Number</small><strong>${esc(m.membership_no||"Not yet allocated")}</strong></div>
+ </div>`;
+ btn.disabled=false;btn.dataset.memberId=m.id;
+}
+$("memberDetailSearch").addEventListener("input",renderMemberDetailChoices);
+$("memberDetailSelect").addEventListener("change",()=>showMemberDetail($("memberDetailSelect").value));
+$("clearMemberDetail").onclick=()=>{$("memberDetailSearch").value="";renderMemberDetailChoices();};
+$("printMemberDetail").onclick=()=>{
+ const m=adminMembersCache.find(x=>x.id===$("printMemberDetail").dataset.memberId);if(!m)return;
+ const enrolled=m.created_at?new Date(m.created_at).toLocaleDateString("en-GB",{day:"2-digit",month:"long",year:"numeric"}):"Not available";
+ const w=window.open("","_blank","width=850,height=650");if(!w){message("adminMessage","Please allow pop-ups to print the member information sheet.","error");return;}
+ const escPrint=v=>String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ w.document.write(`<!doctype html><html><head><title>Member Information - ${escPrint(m.full_name)}</title><style>
+ body{font-family:Arial,sans-serif;color:#172b43;margin:48px}.head{text-align:center;border-bottom:3px solid #173e66;padding-bottom:18px;margin-bottom:30px}.head h1{font-size:22px;margin:0 0 7px}.head p{margin:0;color:#66788a;font-size:12px;letter-spacing:1px}.doc-title{text-align:center;font-size:18px;margin:28px 0}.details{width:100%;border-collapse:collapse;margin-top:20px}.details th,.details td{border:1px solid #cbd5e1;padding:16px;text-align:left}.details th{width:32%;background:#f1f5f9}.foot{margin-top:55px;display:flex;justify-content:space-between;font-size:12px;color:#66788a}.signature{border-top:1px solid #526174;width:220px;padding-top:8px;text-align:center}@media print{body{margin:22mm}}</style></head><body>
+ <div class="head"><h1>MEMBER PORTAL</h1><p>OFFICIAL MEMBER INFORMATION SHEET</p></div>
+ <div class="doc-title"><strong>MEMBER DETAILS</strong></div>
+ <table class="details"><tr><th>Member Name</th><td>${escPrint(m.full_name||"—")}</td></tr><tr><th>Email Address</th><td>${escPrint(m.email||"—")}</td></tr><tr><th>Enrollment Date</th><td>${escPrint(enrolled)}</td></tr><tr><th>Member Number</th><td>${escPrint(m.membership_no||"Not yet allocated")}</td></tr></table>
+ <div class="foot"><div>Prepared on: ${new Date().toLocaleDateString("en-GB")}</div><div class="signature">Authorized Signature</div></div>
+ <script>window.onload=()=>{window.print();};<\/script></body></html>`);
+ w.document.close();
+};
 
 async function saveNo(id){
  const membership_no=$("memberno-"+id)?.value.trim().toUpperCase();
@@ -583,12 +656,14 @@ async function editBalance(id){const {data,error}=await db.from("membership_acco
 function openMemberPanel(panel){const allowed=["memberOverviewPanel","memberProfilePanel","memberDocumentsPanel","memberAnnouncementsPanel","memberBalancePanel","memberFormsPanel","memberPasswordPanel"];if(!allowed.includes(panel))return;allowed.forEach(id=>$(id)?.classList.toggle("hidden",id!==panel));document.querySelectorAll("[data-member-tab]").forEach(b=>b.classList.toggle("active",b.dataset.memberTab===panel));if(panel!=="memberOverviewPanel")$(panel).scrollIntoView({behavior:"smooth",block:"start"});}
 document.querySelectorAll("[data-member-tab]").forEach(b=>b.addEventListener("click",()=>openMemberPanel(b.dataset.memberTab)));
 document.querySelectorAll("[data-member-jump]").forEach(b=>b.addEventListener("click",()=>openMemberPanel(b.dataset.memberJump)));
-document.querySelectorAll("[data-admin-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-admin-tab]").forEach(x=>x.classList.toggle("active",x===b));["approvalPanel","directoryPanel","documentsPanel","balancesPanel","announcementsPanel"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.adminTab));}));
+const ADMIN_PANELS=["approvalPanel","directoryPanel","documentsPanel","balancesPanel","announcementsPanel","memberDetailsPanel","adminPasswordPanel"];
+document.querySelectorAll("[data-admin-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-admin-tab]").forEach(x=>x.classList.toggle("active",x===b));ADMIN_PANELS.forEach(id=>$(id)?.classList.toggle("hidden",id!==b.dataset.adminTab));}));
 function openAdminPanel(panel){if(currentRole!=="admin"){message("message","Administrator access only.","error");return;}showDashboard("admin");document.querySelector(`[data-admin-tab="${panel}"]`).click();refreshAdminData().catch(e=>message("adminMessage",e.message,"error"));}
 $("navAdminDashboard").onclick=e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");openAdminPanel("approvalPanel");};
 $("navAdminDocuments").onclick=e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");openAdminPanel("documentsPanel");};
 $("navAdminBalances").onclick=e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");openAdminPanel("balancesPanel");};
 $("navAdminAnnouncements").onclick=e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");openAdminPanel("announcementsPanel");};
+$("navAdminPassword").onclick=e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");openAdminPanel("adminPasswordPanel");};
 $("navAdminDirectory").onclick=e=>{e.preventDefault();$("memberLoungeDropdown").classList.add("hidden");openAdminPanel("directoryPanel");};
 
 $("navLogin").onclick=e=>{e.preventDefault();showAuth("login");};
